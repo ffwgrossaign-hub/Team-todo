@@ -180,14 +180,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 [hidden]{display:none!important}
 
 /* Druckansicht */
-.print-head{display:none}
+.print-header{display:none}
 @media print{
   body{background:#fff!important;color:#000!important;padding:0!important;font-size:11pt}
   header,.tabs,.srch,.filter,.fab-wrap,#fab-backdrop,.editbtn,.checkbtn,.banner,.toast,dialog{display:none!important}
   main{max-width:100%!important;padding:0!important}
-  .print-head{display:block;border-bottom:2px solid #b3121a;padding-bottom:8px;margin-bottom:14px}
-  .print-head h1{margin:0;font-size:18pt;color:#b3121a}
-  .print-head p{margin:3px 0 0;color:#444;font-size:10pt}
+  .print-header{display:flex!important;align-items:center;gap:14px;border-bottom:2px solid #b3121a;padding-bottom:10px;margin-bottom:14px}
+  .print-header .p-logo{width:54px;height:54px;flex:none;border-radius:10px;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+  .print-header .p-logo img{width:100%;height:100%;object-fit:contain}
+  .print-header h1{margin:0;font-size:18pt;color:#b3121a;line-height:1.15}
+  .print-header p{margin:3px 0 0;color:#444;font-size:10pt}
   .hero{border:1px solid #ccc;border-left:4px solid #b3121a;box-shadow:none;break-inside:avoid}
   .list{border:1px solid #ccc}
   .row{break-inside:avoid;border-bottom:1px solid #ddd}
@@ -215,9 +217,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 </header>
 
 <main>
-  <div class="print-head" id="print-head">
-    <h1 id="print-team">Team To-Do</h1>
-    <p id="print-meta"></p>
+  <div class="print-header" id="print-head">
+    <div class="p-logo" aria-hidden="true">
+      <img src="icon-192.png" alt="Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <svg style="display:none" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#b3121a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 11 12 14 22 4"></polyline>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+      </svg>
+    </div>
+    <div>
+      <h1 id="print-team">Team To-Do</h1>
+      <p id="print-meta"></p>
+    </div>
   </div>
 
   <div id="deadline-banner" class="banner warn" hidden>
@@ -324,15 +335,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
         <label class="f" for="f-date">Deadline / Datum</label>
         <input type="date" id="f-date">
       </div>
+    <div id="assignee-wrap" class="two-col">
       <div>
-        <label class="f" for="f-time">Uhrzeit (optional)</label>
-        <input type="time" id="f-time">
+        <label class="f" for="f-assignee">Zuständig (1)</label>
+        <select id="f-assignee"></select>
       </div>
-    </div>
-
-    <div id="assignee-wrap">
-      <label class="f" for="f-assignee">Zuständig</label>
-      <select id="f-assignee"></select>
+      <div>
+        <label class="f" for="f-assignee2">Zuständig (2, optional)</label>
+        <select id="f-assignee2"></select>
+      </div>
     </div>
 
     <label class="f" for="f-note">Notiz / Beschreibung (freies Textfeld)</label>
@@ -695,12 +706,30 @@ const canWriteTeam = t => {
   const p = userPerms(t);
   return p.access && p.read && p.write;
 };
-const canAdminTeam = t => !currentUserEmail() || userPerms(t).admin === true;
+// Rechtematrix: Immer bearbeitbar für Admins/Besitzer, im lokalen Modus oder wenn noch kein Admin explizit in der Matrix steht
+const canAdminTeam = t => {
+  const mail = currentUserEmail();
+  if (!mail) return true;
+  const perms = ensureRights(t).perms;
+  const hasAnyAdmin = Object.values(perms).some(x => x && x.admin);
+  if (!hasAnyAdmin) return true;
+  if (!perms[mail]) return true;
+  return perms[mail].admin === true;
+};
 
 function getAssigneeName(t, mail){
   if (!mail) return '';
   const p = ensureRights(t).perms[normEmail(mail)];
   return (p && p.name) || mail;
+}
+function getItemAssignees(item){
+  const list = [];
+  if (item.assignee) list.push(normEmail(item.assignee));
+  if (item.assignee2 && normEmail(item.assignee2) !== normEmail(item.assignee)) list.push(normEmail(item.assignee2));
+  return list;
+}
+function formatAssignees(t, item){
+  return getItemAssignees(item).map(m => getAssigneeName(t, m)).filter(Boolean).join(', ');
 }
 function who(){
   const mail = currentUserEmail();
@@ -735,8 +764,8 @@ function render(){
   closeFab();
   $('#team-name').textContent = t.name;
   document.title = t.name + ' – Team To-Do';
-  $('#print-team').textContent = 'Team To-Do – ' + t.name;
-  $('#print-meta').textContent = 'Stand: ' + fmtDate(today()) + ' · Gedruckt von: ' + who();
+  $('#print-team').textContent = t.name;
+  $('#print-meta').textContent = 'Aufgaben- & Terminliste · Stand: ' + fmtDate(today()) + ' · Gedruckt von: ' + who();
   updateHeaderSubtitle();
 
   $('#fab-wrap').hidden = !hasAccess || !canW;
@@ -798,9 +827,9 @@ function render(){
       if (i.status !== curTab) return false;
     }
     if (F.type !== 'all' && i.type !== F.type) return false;
-    if (F.assignee !== 'all' && normEmail(i.assignee) !== F.assignee) return false;
+    if (F.assignee !== 'all' && !getItemAssignees(i).includes(F.assignee)) return false;
     if (F.q){
-      const hay = [i.title, i.note, getAssigneeName(t, i.assignee), TYPE_LABEL[i.type], fmtDate(i.date)].join(' ').toLowerCase();
+      const hay = [i.title, i.note, formatAssignees(t, i), TYPE_LABEL[i.type], fmtDate(i.date)].join(' ').toLowerCase();
       if (!F.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
     }
     return true;
@@ -841,7 +870,7 @@ function render(){
     const dlPrefix = ds === 'overdue' ? 'Überfällig: ' : ds === 'soon' ? 'Bald: ' : '';
     const checkCls = isNote ? 'note' : (i.status === 'done' ? 'done' : i.status === 'progress' ? 'prog' : '');
     const checkIcon = isNote ? 'ℹ' : (i.status === 'done' ? '✓' : i.status === 'progress' ? '•' : '');
-    const assName = i.assignee ? getAssigneeName(t, i.assignee) : '';
+    const assName = formatAssignees(t, i);
 
     return `<div class="row ${i.pinned ? 'is-pinned' : ''} ${isDone ? 'is-done' : ''}" data-id="${esc(i.id)}">
       <button class="checkbtn ${checkCls}" ${isNote || !canW ? 'disabled' : 'data-act="toggle"'} aria-label="Status umschalten">${checkIcon}</button>
@@ -901,12 +930,14 @@ function openEdit(id, defaultType){
   const t = cur();
   const perms = ensureRights(t).perms;
   const emails = Object.keys(perms).sort();
-  $('#f-assignee').innerHTML = '<option value="">– Nicht zugewiesen –</option>' +
-    emails.map(m => `<option value="${esc(m)}">${esc(perms[m].name || m)}</option>`).join('');
+  const opts = '<option value="">— Niemand —</option>' +
+    emails.map(m => `<option value="${esc(m)}">${esc(perms[m].name || m)} (${esc(m)})</option>`).join('');
+  $('#f-assignee').innerHTML = opts;
+  $('#f-assignee2').innerHTML = opts;
 
   const item = id ? t.items.find(x => x.id === id) : {
     type: defaultType || 'todo', status:'open', title:'', note:'',
-    assignee: currentUserEmail(), date: defaultType === 'event' ? today() : '', time:'', pinned:false, log:[]
+    assignee: currentUserEmail(), assignee2:'', date: defaultType === 'event' ? today() : '', time:'', pinned:false, log:[]
   };
   editId = id || null;
   setRadio('type', item.type);
@@ -917,6 +948,7 @@ function openEdit(id, defaultType){
   $('#f-date').value = item.date || '';
   $('#f-time').value = item.time || '';
   $('#f-assignee').value = normEmail(item.assignee);
+  $('#f-assignee2').value = normEmail(item.assignee2);
   $('#f-pinned').checked = !!item.pinned;
 
   const log = id ? (item.log || []) : [];
@@ -942,6 +974,7 @@ function saveEntry(){
     date: tp === 'note' ? '' : $('#f-date').value,
     time: tp === 'note' ? '' : $('#f-time').value,
     assignee: tp === 'note' ? '' : $('#f-assignee').value,
+    assignee2: tp === 'note' ? '' : ($('#f-assignee2').value !== $('#f-assignee').value ? $('#f-assignee2').value : ''),
     note: $('#f-note').value.trim(),
     pinned: $('#f-pinned').checked,
     updated: Date.now()
@@ -1237,7 +1270,8 @@ function buildShareText(){
     lines.push(label + ':');
     arr.forEach(i => {
       const dl = i.date ? ' [Fällig: ' + fmtDate(i.date) + (i.time ? ' ' + i.time : '') + ']' : '';
-      const ass = i.assignee ? ' (' + getAssigneeName(t, i.assignee) + ')' : '';
+      const assText = formatAssignees(t, i);
+      const ass = assText ? ' (' + assText + ')' : '';
       lines.push((i.status === 'done' ? '[x] ' : i.type === 'note' ? '• ' : '[ ] ') + i.title + dl + ass);
       if (i.note) lines.push('    ' + i.note.replace(/\n/g, ' '));
     });
@@ -1270,7 +1304,7 @@ $('#sh-csv').onclick = () => {
   const rows = [['Typ','Status','Titel','Notiz','Deadline','Uhrzeit','Zuständig','Angepinnt']];
   (t.items || []).filter(i => !i.deleted).forEach(i => rows.push([
     TYPE_LABEL[i.type], i.type === 'note' ? '' : STAT_LABEL[i.status], i.title, i.note || '',
-    i.date || '', i.time || '', getAssigneeName(t, i.assignee), i.pinned ? 'Ja' : 'Nein'
+    i.date || '', i.time || '', formatAssignees(t, i), i.pinned ? 'Ja' : 'Nein'
   ]));
   const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const a = document.createElement('a');
