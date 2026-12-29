@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Team To-Do</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#b3121a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b3121a'/><path d='M28 52l15 15 30-34' stroke='white' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{
+  --bg:#f5f2f1; --surface:#fffdfc; --ink:#1e1a1a; --muted:#6d6362; --line:#ddd3d1;
+  --accent:#b3121a; --on-accent:#fff; --in:#1d7a46; --bad:#b3121a; --warn:#a86a00; --chip:#ece4e2;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1a1415; --surface:#241b1c; --ink:#f1e8e7; --muted:#b09f9d; --line:#3b2d2e;
+    --accent:#d93036; --on-accent:#fff; --in:#58c585; --bad:#ff7b7f; --warn:#e0a63c; --chip:#33292a}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* Sticky Header */
+header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--on-accent);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.logo{height:40px;width:40px;flex:none;border-radius:10px;background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center}
+.ttl{flex:1;min-width:0}
+.teamsel{background:transparent;border:0;padding:0;color:inherit;font-size:19px;font-weight:700;cursor:pointer;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+header small{display:block;font-size:12px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtn{background:transparent;border:1px solid currentColor;border-radius:8px;padding:6px 11px;color:inherit;cursor:pointer;font-size:14px;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.12)}
+
+main{max-width:640px;margin:0 auto;padding:0 12px}
+
+/* In-App Benachrichtigungsbanner */
+.banner{margin:12px 0 0;padding:10px 14px;border-radius:10px;font-size:14px;display:flex;align-items:center;gap:10px;
+  border:1px solid var(--line);background:var(--surface)}
+.banner.warn{border-left:5px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
+.banner.bad{border-left:5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.banner .btxt{flex:1;min-width:0}
+.banner button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;margin:14px 0 10px}
+.tabs button{flex:1;padding:9px 4px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+
+/* Hero Card */
+.hero{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.hero .big{font-size:30px;font-weight:700;letter-spacing:-.4px}
+.hero .sub{color:var(--muted);font-size:14px}
+.hero-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.hero-stat{padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--ink);font-weight:600}
+.hero-stat.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.hero-stat.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.hero-stat.ok{background:color-mix(in srgb,var(--in) 15%,transparent);color:var(--in)}
+
+/* Such- und Filterleiste */
+.srch{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:10px}
+.srch summary{padding:11px 0;cursor:pointer;font-weight:600}
+.srch input,.srch select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.srch label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+.srch .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srch .acts{margin:12px 0 14px}
+
+.filter{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;color:var(--muted);font-size:14px;gap:8px}
+.filter select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+
+/* Listenansicht */
+.list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row.is-pinned{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.row.is-done{opacity:.68}
+.row.is-done .t{text-decoration:line-through;color:var(--muted)}
+.checkbtn{flex:none;width:24px;height:24px;margin-top:2px;border-radius:7px;border:2px solid var(--line);
+  background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--on-accent)}
+.checkbtn.done{background:var(--in);border-color:var(--in)}
+.checkbtn.prog{background:var(--warn);border-color:var(--warn)}
+.checkbtn.note{background:var(--chip);border-color:var(--line);color:var(--muted);cursor:default}
+.row .l{flex:1;min-width:0}
+.row .t{font-weight:600;overflow-wrap:anywhere}
+.row .subt{font-size:14px;color:var(--ink);opacity:.9;overflow-wrap:anywhere;margin-top:3px;white-space:pre-line}
+.chips{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.chip{border:0;background:var(--chip);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--ink);display:inline-flex;align-items:center;gap:4px}
+.chip.btn-chip{cursor:pointer}
+.chip.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad);font-weight:600}
+.chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);font-weight:600}
+.chip.ok{background:color-mix(in srgb,var(--in) 15%,transparent);color:var(--in);font-weight:600}
+.chip.open{background:transparent;border:1px dashed var(--warn);color:var(--warn)}
+.chip.pin{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
+.r{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.editbtn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+
+/* Toast Nachricht */
+.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;font-weight:500;
+  box-shadow:0 4px 14px rgba(0,0,0,.28);z-index:20;max-width:90vw;text-align:center}
+
+/* Speed Dial FAB */
+#fab-backdrop{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.22);backdrop-filter:blur(1px)}
+.fab-wrap{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.fab-wrap > *{pointer-events:auto}
+#fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:10px;animation:fabIn .16s ease-out}
+@keyframes fabIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.fab-item{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:10px 18px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.22);cursor:pointer;white-space:nowrap}
+.fab-item:hover{background:var(--chip)}
+.fab{background:var(--accent);color:var(--on-accent);border:0;border-radius:99px;padding:14px 22px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+.fab[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+
+/* Dialogs */
+dialog{border:0;border-radius:14px;padding:0;width:min(92vw,480px);max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:0 12px 36px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+#dlgRights{width:min(96vw,760px)}
+.dlg{padding:16px;overflow-y:auto}
+.dlg h3{margin:0 0 10px;font-size:19px}
+.dlg h4{margin:18px 0 6px;font-size:15px}
+.dlg label.f{display:block;margin:10px 0 4px;font-size:13px;color:var(--muted)}
+.dlg input[type=text],.dlg input[type=date],.dlg input[type=time],.dlg input[type=email],.dlg select,.dlg textarea{
+  width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.dlg textarea{min-height:96px;resize:vertical}
+.seg{display:flex;gap:6px}
+.seg label{flex:1}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:9px 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px}
+.seg input:checked+span{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.acts{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-align:center;font-weight:500}
+.btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.btn.del{color:var(--bad);flex:0 0 auto}
+.hint{font-size:13px;color:var(--muted);margin:6px 0}
+details{border-top:1px solid var(--line);padding:2px 0}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+details p{margin:0 0 10px;font-size:14px}
+.menuitem{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.menuitem small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.danger{border:1px solid var(--bad);border-radius:10px;padding:0 12px 12px;margin-top:18px}
+.newbook-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:10px 0 16px;background:color-mix(in srgb,var(--chip) 35%,transparent)}
+.newbook-box h4{margin:0 0 6px}
+.logline{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+.logline small{color:var(--muted)}
+.bk{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;padding:12px;margin-bottom:6px;border:1px solid var(--line);
+  border-radius:8px;background:var(--bg);cursor:pointer}
+.bk[aria-current=true]{border-color:var(--accent);border-left-width:6px;font-weight:600}
+.bk small{color:var(--muted);font-weight:400}
+.bk-row{display:flex;align-items:stretch;gap:6px;margin-bottom:6px}
+.bk-row .bk{margin-bottom:0;flex:1;min-width:0}
+.bk-del{border:1px solid var(--line);background:var(--bg);color:var(--bad);border-radius:8px;padding:0 12px;cursor:pointer;font-size:13px;font-weight:600;flex:none}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:480px){.two-col{grid-template-columns:1fr}}
+
+/* Rechtematrix Styling */
+.rights-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;align-items:end}
+@media (max-width:560px){.rights-top{grid-template-columns:1fr}}
+.logged-in-badge{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--chip) 45%,transparent);font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.logged-in-badge small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.matrix-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:10px 0}
+.matrix{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+.matrix th,.matrix td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix th{font-weight:600;color:var(--muted);font-size:12px;background:color-mix(in srgb,var(--chip) 35%,transparent)}
+.matrix tr:last-child td{border-bottom:0}
+.matrix input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.u-name{font-weight:600;color:var(--ink)}
+.u-mail{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.u-role{display:inline-block;margin-top:3px;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--chip);color:var(--ink)}
+.del-u{border:1px solid var(--line);background:var(--surface);color:var(--bad);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px}
+.no-access{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:10px;padding:22px 16px;text-align:center;margin:18px 0}
+label.btn{display:flex;align-items:center;justify-content:center}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Druckansicht */
+.print-head{display:none}
+@media print{
+  body{background:#fff!important;color:#000!important;padding:0!important;font-size:11pt}
+  header,.tabs,.srch,.filter,.fab-wrap,#fab-backdrop,.editbtn,.checkbtn,.banner,.toast,dialog{display:none!important}
+  main{max-width:100%!important;padding:0!important}
+  .print-head{display:block;border-bottom:2px solid #b3121a;padding-bottom:8px;margin-bottom:14px}
+  .print-head h1{margin:0;font-size:18pt;color:#b3121a}
+  .print-head p{margin:3px 0 0;color:#444;font-size:10pt}
+  .hero{border:1px solid #ccc;border-left:4px solid #b3121a;box-shadow:none;break-inside:avoid}
+  .list{border:1px solid #ccc}
+  .row{break-inside:avoid;border-bottom:1px solid #ddd}
+  .chip{border:1px solid #ccc;background:#f5f5f5!important;color:#000!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 11 12 14 22 4"></polyline>
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+    </svg>
+  </div>
+  <div class="ttl">
+    <button class="teamsel" id="b-teams" aria-label="Team wechseln"><span id="team-name">Orga-Team</span> ▾</button>
+    <small id="sync-state">Nur lokal gespeichert</small>
+  </div>
+  <button class="hbtn" id="b-sync" hidden>Sync</button>
+  <button class="hbtn" id="b-help" aria-label="Hilfe">?</button>
+  <button class="hbtn" id="b-set">Menü</button>
+</header>
+
+<main>
+  <div class="print-head" id="print-head">
+    <h1 id="print-team">Team To-Do</h1>
+    <p id="print-meta"></p>
+  </div>
+
+  <div id="deadline-banner" class="banner warn" hidden>
+    <div class="btxt" id="deadline-banner-txt"></div>
+    <button id="b-notify-quick">Benachrichtigungen</button>
+  </div>
+
+  <div id="no-access-box" class="no-access" hidden>
+    <h3>Kein Zugriff</h3>
+    <p id="no-access-text"></p>
+    <div class="acts" style="max-width:340px;margin:14px auto 0">
+      <button class="btn" id="na-teams">Team wechseln</button>
+      <button class="btn pri" id="na-rights">Rechte prüfen</button>
+    </div>
+  </div>
+
+  <div id="app-content">
+    <div class="tabs" id="tabs">
+      <button data-tab="all" aria-pressed="true">Alle</button>
+      <button data-tab="open" aria-pressed="false">Offen</button>
+      <button data-tab="progress" aria-pressed="false">In Arbeit</button>
+      <button data-tab="done" aria-pressed="false">Erledigt</button>
+    </div>
+
+    <div class="hero">
+      <div class="sub" id="hero-label">Aktuelles Team</div>
+      <div class="big num" id="hero-val">0 offen</div>
+      <div class="hero-stats" id="hero-stats"></div>
+    </div>
+
+    <details class="srch" id="srch">
+      <summary>Suchen und filtern<span id="srch-n"></span></summary>
+      <label for="q-text">Suchbegriff (Titel, Notiz, Zuständig)</label>
+      <input type="search" id="q-text" autocomplete="off" placeholder="z. B. Einkauf, Einladung, Max">
+      <div class="two">
+        <div>
+          <label for="q-type">Typ</label>
+          <select id="q-type">
+            <option value="all">Alle Typen</option>
+            <option value="todo">To-Do</option>
+            <option value="event">Termin / Deadline</option>
+            <option value="note">Infonotiz</option>
+          </select>
+        </div>
+        <div>
+          <label for="q-assignee">Zuständig</label>
+          <select id="q-assignee">
+            <option value="all">Alle Personen</option>
+          </select>
+        </div>
+      </div>
+      <div class="acts"><button class="btn" id="q-reset">Filter zurücksetzen</button></div>
+    </details>
+
+    <div class="filter">
+      <span id="count"></span>
+      <select id="sortfilter" aria-label="Sortierung">
+        <option value="smart">Angepinnt &amp; Deadline</option>
+        <option value="deadline">Nach Deadline</option>
+        <option value="newest">Neueste zuerst</option>
+      </select>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+</main>
+
+<!-- Speed Dial FAB -->
+<div id="fab-backdrop" hidden></div>
+<div class="fab-wrap" id="fab-wrap">
+  <div id="fab-menu" hidden>
+    <button class="fab-item" id="fab-note">+ Infonotiz</button>
+    <button class="fab-item" id="fab-event">+ Termin / Deadline</button>
+    <button class="fab-item" id="fab-todo">+ To-Do</button>
+  </div>
+  <button class="fab" id="b-add" aria-expanded="false" aria-controls="fab-menu">+ Neu</button>
+</div>
+
+<!-- Eintrag anlegen / bearbeiten -->
+<dialog id="dlg">
+  <div class="dlg">
+    <h3 id="dlg-title">Neues To-Do</h3>
+    <label class="f">Typ</label>
+    <div class="seg">
+      <label><input type="radio" name="type" value="todo"><span>To-Do</span></label>
+      <label><input type="radio" name="type" value="event"><span>Termin</span></label>
+      <label><input type="radio" name="type" value="note"><span>Infonotiz</span></label>
+    </div>
+
+    <label class="f" for="f-title">Titel / Kurzbeschreibung</label>
+    <input type="text" id="f-title" placeholder="z. B. Getränke für Sommerfest bestellen" autocomplete="off">
+
+    <div id="status-wrap">
+      <label class="f">Status</label>
+      <div class="seg">
+        <label><input type="radio" name="status" value="open"><span>Offen</span></label>
+        <label><input type="radio" name="status" value="progress"><span>In Arbeit</span></label>
+        <label><input type="radio" name="status" value="done"><span>Erledigt</span></label>
+      </div>
+    </div>
+
+    <div id="deadline-wrap" class="two-col">
+      <div>
+        <label class="f" for="f-date">Deadline / Datum</label>
+        <input type="date" id="f-date">
+      </div>
+      <div>
+        <label class="f" for="f-time">Uhrzeit (optional)</label>
+        <input type="time" id="f-time">
+      </div>
+    </div>
+
+    <div id="assignee-wrap">
+      <label class="f" for="f-assignee">Zuständig</label>
+      <select id="f-assignee"></select>
+    </div>
+
+    <label class="f" for="f-note">Notiz / Beschreibung (freies Textfeld)</label>
+    <textarea id="f-note" placeholder="Weitere Infos, Checkpunkte oder Hinweise für das Team …"></textarea>
+
+    <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px">
+      <input type="checkbox" id="f-pinned"> Oben im Team anpinnen
+    </label>
+
+    <details id="f-log" hidden><summary>Änderungsprotokoll dieses Eintrags</summary><div id="f-log-list"></div></details>
+
+    <div class="acts">
+      <button class="btn del" id="f-del">Löschen</button>
+      <button class="btn" id="f-cancel">Abbrechen</button>
+      <button class="btn pri" id="f-save">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Team wechseln -->
+<dialog id="dlgTeams">
+  <div class="dlg">
+    <h3>Teams</h3>
+    <div id="tm-list"></div>
+    <p class="hint">Neue Teams anlegen oder bearbeiten? Öffne <b>Menü → Teams verwalten</b>.</p>
+    <div class="acts">
+      <button class="btn" id="tm-close">Schließen</button>
+      <button class="btn pri" id="tm-manage">Verwalten / Neu</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Hauptmenü -->
+<dialog id="dlgMenu">
+  <div class="dlg">
+    <h3>Menü</h3>
+    <button class="menuitem" id="m-teams"><b>Teams verwalten</b><small>Neue Teams anlegen, umbenennen oder entfernen</small></button>
+    <button class="menuitem" id="m-rights"><b>Benutzerkonten &amp; Rechte</b><small>Mitarbeiter (Name &amp; Gmail) und Zugriffsmatrix je Team</small></button>
+    <button class="menuitem" id="m-share"><b>Drucken / Teilen</b><small>Druckansicht, Text teilen, CSV-Export</small></button>
+    <button class="menuitem" id="m-notify"><b>Deadline-Benachrichtigungen</b><small id="m-notify-sub">Hinweise für bald fällige und überfällige Aufgaben</small></button>
+    <button class="menuitem" id="m-backup"><b>Datensicherung</b><small>Alle Teams, Benutzer, Rechte und Aufgaben sichern/einspielen</small></button>
+    <button class="menuitem" id="m-sync"><b>Synchronisation (Google Drive)</b><small id="m-sync-sub"></small></button>
+    <div class="acts"><button class="btn" id="m-close">Schließen</button></div>
+  </div>
+</dialog>
+
+<!-- Admin: Teams verwalten -->
+<dialog id="dlgTeamAdmin">
+  <div class="dlg">
+    <h3>Teams verwalten</h3>
+    <div class="newbook-box">
+      <h4>Neues Team anlegen</h4>
+      <label class="f" for="nt-name">Team-Name</label>
+      <input type="text" id="nt-name" placeholder="z. B. Festausschuss oder Jugend" autocomplete="off">
+      <div class="acts"><button class="btn pri" id="nt-create">Team anlegen</button></div>
+    </div>
+
+    <h4>Vorhandenes Team bearbeiten</h4>
+    <label class="f" for="ta-sel">Team auswählen</label>
+    <select id="ta-sel"></select>
+    <label class="f" for="ta-name">Name</label>
+    <input type="text" id="ta-name" autocomplete="off">
+    <div class="acts"><button class="btn" id="ta-rename">Name speichern</button></div>
+
+    <div class="danger">
+      <h4>Team entfernen</h4>
+      <p class="hint" id="ta-rm-hint"></p>
+      <div class="acts"><button class="btn del" id="ta-remove">Team entfernen</button></div>
+    </div>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
+  </div>
+</dialog>
+
+<!-- Admin: Benutzerkonten & Rechtematrix -->
+<dialog id="dlgRights">
+  <div class="dlg">
+    <h3>Benutzerkonten &amp; Rechte</h3>
+    <p class="hint">Lege Mitarbeiter mit Namen und Gmail-Adresse an und steuere die Zugriffsrechte je Team in der Matrix. Alle Änderungen werden per E-Mail-Adresse verknüpft und über Google Drive synchronisiert.</p>
+
+    <div class="rights-top">
+      <div>
+        <label class="f" for="rt-team">Team auswählen</label>
+        <select id="rt-team"></select>
+      </div>
+      <div class="logged-in-badge">
+        <small>Angemeldetes Konto</small>
+        <span id="rt-current-user-text">Lokaler Modus</span>
+      </div>
+    </div>
+
+    <div class="newbook-box">
+      <h4>Mitarbeiter hinzufügen</h4>
+      <div class="two-col">
+        <div>
+          <label class="f" for="rt-new-name" style="margin-top:4px">Name</label>
+          <input type="text" id="rt-new-name" placeholder="z. B. Anna Weber" autocomplete="off">
+        </div>
+        <div>
+          <label class="f" for="rt-new-mail" style="margin-top:4px">Gmail-Adresse</label>
+          <input type="email" id="rt-new-mail" placeholder="anna.weber@gmail.com" autocomplete="off">
+        </div>
+      </div>
+      <div class="acts"><button class="btn pri" id="rt-add-user">Hinzufügen</button></div>
+    </div>
+
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Mitarbeiter (Name &amp; Gmail)</th>
+            <th title="Darf das Team sehen und öffnen">Zugriff</th>
+            <th title="Darf Einträge lesen">Lesen</th>
+            <th title="Darf To-Dos, Termine und Notizen anlegen/bearbeiten">Schreiben</th>
+            <th title="Darf Team-Einstellungen und Rechte verwalten">Team-Admin</th>
+            <th>Aktion</th>
+          </tr>
+        </thead>
+        <tbody id="rt-tbody"></tbody>
+      </table>
+    </div>
+
+    <p class="hint smsg" role="status"></p>
+    <div class="acts">
+      <button class="btn" data-back>Zurück zum Menü</button>
+      <button class="btn pri" id="rt-close">Fertig</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Drucken & Teilen -->
+<dialog id="dlgShare">
+  <div class="dlg">
+    <h3>Drucken / Teilen</h3>
+    <p class="hint" id="sh-info"></p>
+    <button class="menuitem" id="sh-print"><b>Druckansicht öffnen</b><small>Sauberes A4-Layout ohne Bedienelemente drucken oder als PDF speichern</small></button>
+    <button class="menuitem" id="sh-native"><b>Team-Liste teilen</b><small>Per E-Mail, WhatsApp oder System-Teilen-Menü senden</small></button>
+    <button class="menuitem" id="sh-copy"><b>Als Text kopieren</b><small>Formatierte Zusammenfassung in die Zwischenablage kopieren</small></button>
+    <button class="menuitem" id="sh-csv"><b>Als CSV exportieren</b><small>Alle Aufgaben und Notizen dieses Teams für Excel</small></button>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
+  </div>
+</dialog>
+
+<!-- Datensicherung -->
+<dialog id="dlgBackup">
+  <div class="dlg">
+    <h3>Datensicherung</h3>
+    <p class="hint">Die JSON-Sicherung enthält alle Teams, Benutzer, Rechtematrizen und Aufgaben. Beim Einspielen werden vorhandene Daten sinnvoll zusammengeführt.</p>
+    <div class="acts"><button class="btn pri" id="bk-export">Sicherung speichern (JSON)</button></div>
+    <div class="acts"><label class="btn">Sicherung einspielen<input type="file" accept=".json,application/json" id="bk-import" hidden></label></div>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
+  </div>
+</dialog>
+
+<!-- Google Drive Sync -->
+<dialog id="dlgSync">
+  <div class="dlg">
+    <h3>Synchronisation (Google Drive)</h3>
+    <p class="hint" id="sync-status"></p>
+    <label class="f" for="s-cid">OAuth Client-ID</label>
+    <input type="text" id="s-cid" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off">
+    <p class="hint"><b>Für GitHub Pages einrichten:</b> Im Google Cloud Console Projekt unter <i>Anmeldedaten → OAuth 2.0-Client-ID</i> deine GitHub-Pages-URL (z. B. <code>https://deinname.github.io</code>) als autorisierte JavaScript-Quelle eintragen und die Google Drive API aktivieren.</p>
+    <div class="acts"><button class="btn pri" id="s-connect">Mit Google Drive verbinden</button></div>
+    <div class="acts"><button class="btn" id="s-syncnow">Jetzt synchronisieren</button></div>
+    <div class="danger">
+      <h4>Verbindung trennen</h4>
+      <p class="hint">Deine Daten bleiben lokal auf diesem Gerät gespeichert.</p>
+      <div class="acts"><button class="btn del" id="s-off">Trennen</button></div>
+    </div>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
+  </div>
+</dialog>
+
+<!-- Hilfe -->
+<dialog id="dlgHelp">
+  <div class="dlg">
+    <h3>Hilfe</h3>
+    <details open><summary>To-Dos, Termine &amp; Infonotizen</summary>
+      <p>Tippe unten rechts auf <b>+ Neu</b> und wähle <b>To-Do</b>, <b>Termin / Deadline</b> oder <b>Infonotiz</b>. In der Liste kannst du To-Dos links mit dem Kästchen direkt umschalten (Offen → In Arbeit → Erledigt).</p></details>
+    <details><summary>Deadlines &amp; Benachrichtigungen</summary>
+      <p>Überfällige Aufgaben werden rot, Termine für heute oder die nächsten 2 Tage orange markiert. Über <b>Menü → Deadline-Benachrichtigungen</b> kannst du Browser-Hinweise aktivieren.</p></details>
+    <details><summary>Teams &amp; Zugriffsrechte-Matrix</summary>
+      <p>Über <b>Menü → Teams verwalten</b> legst du beliebig viele Teams an. Unter <b>Menü → Benutzerkonten &amp; Rechte</b> fügst du Mitarbeiter mit Name und Gmail-Adresse hinzu und setzt je Team die Rechte (Zugriff, Lesen, Schreiben, Team-Admin).</p></details>
+    <details><summary>Google-Konto Synchronisation</summary>
+      <p>Alle Daten liegen primär in <code>localStorage</code>. Sobald eine OAuth Client-ID hinterlegt und verbunden ist, werden Team-Dateien im Google Drive abgeglichen und automatisch per Zeitstempel zusammengeführt.</p></details>
+    <details><summary>Drucken &amp; Teilen</summary>
+      <p>Unter <b>Menü → Drucken / Teilen</b> kannst du die aktuelle Team-Liste sauber ausdrucken, als PDF speichern, per Messenger/E-Mail teilen oder als CSV für Excel exportieren.</p></details>
+    <div class="acts"><button class="btn" id="help-close">Schließen</button></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+const DEFAULT_CLIENT_ID = '';
+const LS = 'teamtodo_store_v1';
+const LC = 'teamtodo_cfg_v1';
+const API = 'https://www.googleapis.com/drive/v3';
+const PREFIX = 'teamtodoapp-';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const normEmail = m => String(m || '').trim().toLowerCase();
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const addDays = (dStr, days) => {
+  const d = new Date(dStr + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+const fmtDate = d => d ? d.split('-').reverse().join('.') : '';
+const fmtTs = t => new Date(t).toLocaleString('de-DE', {dateStyle:'short', timeStyle:'short'});
+const safeParse = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } };
+
+const TYPE_LABEL = {todo:'To-Do', event:'Termin', note:'Infonotiz'};
+const STAT_LABEL = {open:'Offen', progress:'In Arbeit', done:'Erledigt'};
+
+/* ---------- Initialdaten ---------- */
+function createDemoStore(){
+  const t0 = today();
+  const team1Id = 'tm_orga', team2Id = 'tm_tech';
+  return {
+    current: team1Id,
+    teams: [
+      {
+        id: team1Id,
+        fileId: null,
+        name: 'Orga-Team',
+        nameUpdated: Date.now(),
+        rights: {
+          updated: Date.now(),
+          perms: {
+            'max.mustermann@gmail.com': {name:'Max Mustermann', access:true, read:true, write:true, admin:true},
+            'anna.weber@gmail.com': {name:'Anna Weber', access:true, read:true, write:true, admin:false}
+          }
+        },
+        items: [
+          {
+            id: uid(), type:'todo', status:'open', title:'Getränke-Bestellung bestätigen',
+            note:'Lieferant anrufen und Mengen für das Wochenende final abklären.',
+            assignee:'max.mustermann@gmail.com', date: addDays(t0, -1), time:'10:00',
+            pinned:false, deleted:false, updated:Date.now(),
+            log:[{t:Date.now(), by:'Max Mustermann', w:'Angelegt'}]
+          },
+          {
+            id: uid(), type:'todo', status:'progress', title:'Einladungen per E-Mail versenden',
+            note:'Entwurf liegt im gemeinsamen Ordner. Bitte vor dem Versand noch das Datum prüfen.',
+            assignee:'anna.weber@gmail.com', date: addDays(t0, 1), time:'18:00',
+            pinned:false, deleted:false, updated:Date.now(),
+            log:[{t:Date.now(), by:'Anna Weber', w:'Status auf In Arbeit geändert'}]
+          },
+          {
+            id: uid(), type:'event', status:'open', title:'Vorbereitungstreffen im Vereinsheim',
+            note:'Kurze Abstimmung zu Aufbauplan, Schichten und Kasse.',
+            assignee:'max.mustermann@gmail.com', date: addDays(t0, 4), time:'19:30',
+            pinned:false, deleted:false, updated:Date.now(),
+            log:[{t:Date.now(), by:'Max Mustermann', w:'Termin angelegt'}]
+          },
+          {
+            id: uid(), type:'note', status:'open', title:'Wichtige Telefonnummern',
+            note:'Hausmeister: 0170 / 1234567\nCatering: info@beispiel-catering.de',
+            assignee:'', date:'', time:'',
+            pinned:true, deleted:false, updated:Date.now(),
+            log:[{t:Date.now(), by:'Max Mustermann', w:'Infonotiz erstellt'}]
+          },
+          {
+            id: uid(), type:'todo', status:'done', title:'Raumreservierung bestätigt',
+            note:'Schlüssel kann am Freitag ab 14 Uhr abgeholt werden.',
+            assignee:'anna.weber@gmail.com', date: addDays(t0, -3), time:'',
+            pinned:false, deleted:false, updated:Date.now(),
+            log:[{t:Date.now(), by:'Anna Weber', w:'Als erledigt markiert'}]
+          }
+        ]
+      },
+      {
+        id: team2Id,
+        fileId: null,
+        name: 'Technik',
+        nameUpdated: Date.now(),
+        rights: {
+          updated: Date.now(),
+          perms: {
+            'max.mustermann@gmail.com': {name:'Max Mustermann', access:true, read:true, write:true, admin:true},
+            'lukas.meier@gmail.com': {name:'Lukas Meier', access:true, read:true, write:true, admin:false}
+          }
+        },
+        items: [
+          {
+            id: uid(), type:'todo', status:'open', title:'Mikrofone & Kabel testen',
+            note:'Ersatzbatterien für die Funkmikrofone nicht vergessen.',
+            assignee:'lukas.meier@gmail.com', date: t0, time:'16:00',
+            pinned:false, deleted:false, updated:Date.now(),
+            log:[{t:Date.now(), by:'Lukas Meier', w:'Angelegt'}]
+          },
+          {
+            id: uid(), type:'note', status:'open', title:'WLAN-Zugang Technikpult',
+            note:'Netzwerk: Orga-Technik\nHinweis: Passwort klebt innen an der Kabelkiste.',
+            assignee:'', date:'', time:'',
+            pinned:true, deleted:false, updated:Date.now(),
+            log:[{t:Date.now(), by:'Max Mustermann', w:'Infonotiz erstellt'}]
+          }
+        ]
+      }
+    ]
+  };
+}
+
+let cfg = safeParse(LC, {drive:false, clientId:'', userName:'', userEmail:'', hidden:[], notify:false, lastNotifiedDay:''});
+cfg.hidden = Array.isArray(cfg.hidden) ? cfg.hidden : [];
+let store = safeParse(LS, null);
+if (!store || !Array.isArray(store.teams) || !store.teams.length){
+  store = createDemoStore();
+  localStorage.setItem(LS, JSON.stringify(store));
+}
+
+let curTab = 'all', sortMode = 'smart', editId = null, rtTeamId = null, adminTeamId = null;
+const F = {q:'', type:'all', assignee:'all'};
+
+const cur = () => store.teams.find(t => t.id === store.current) || store.teams[0];
+function ensureRights(t){
+  if (!t.rights || !t.rights.perms || typeof t.rights.perms !== 'object'){
+    t.rights = {updated:Date.now(), perms:{}};
+  }
+  return t.rights;
+}
+function persist(){ try { localStorage.setItem(LS, JSON.stringify(store)); } catch(e){} }
+function saveCfg(){ try { localStorage.setItem(LC, JSON.stringify(cfg)); } catch(e){} }
+function save(){ persist(); render(); scheduleSync(); }
+
+let toastTimer = null;
+function toast(text){
+  const el = $('#toast');
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+/* ---------- Rechte-Hilfsfunktionen ---------- */
+function currentUserEmail(){ return normEmail(cfg.userEmail); }
+function currentUserDisplay(){
+  if (cfg.userName && cfg.userEmail) return cfg.userName + ' (' + cfg.userEmail + ')';
+  return cfg.userEmail || cfg.userName || 'Lokaler Modus (nicht angemeldet)';
+}
+function userPerms(t){
+  const mail = currentUserEmail();
+  if (!mail) return {access:true, read:true, write:true, admin:true};
+  const r = ensureRights(t);
+  return r.perms[mail] || {access:true, read:true, write:t.canEdit !== false, admin:false};
+}
+const canAccessTeam = t => userPerms(t).access !== false;
+const canWriteTeam = t => {
+  if (t.canEdit === false) return false;
+  const p = userPerms(t);
+  return p.access && p.read && p.write;
+};
+const canAdminTeam = t => !currentUserEmail() || userPerms(t).admin === true;
+
+function getAssigneeName(t, mail){
+  if (!mail) return '';
+  const p = ensureRights(t).perms[normEmail(mail)];
+  return (p && p.name) || mail;
+}
+function who(){
+  const mail = currentUserEmail();
+  if (mail){
+    const p = ensureRights(cur()).perms[mail];
+    if (p && p.name) return p.name;
+  }
+  return cfg.userName || cfg.userEmail || 'Lokal';
+}
+
+/* ---------- Deadline Status ---------- */
+function deadlineState(item){
+  if (!item.date || item.type === 'note' || item.status === 'done') return 'none';
+  const t0 = today();
+  if (item.date < t0) return 'overdue';
+  if (item.date <= addDays(t0, 2)) return 'soon';
+  return 'future';
+}
+
+function updateHeaderSubtitle(){
+  const base = cfg.drive ? ($('#sync-state').dataset.last || 'Mit Drive verbunden') : 'Nur lokal gespeichert';
+  const label = cfg.userName || cfg.userEmail || '';
+  $('#sync-state').textContent = label ? (base + ' · ' + label) : base;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const t = cur();
+  const hasAccess = canAccessTeam(t);
+  const canW = canWriteTeam(t);
+
+  closeFab();
+  $('#team-name').textContent = t.name;
+  document.title = t.name + ' – Team To-Do';
+  $('#print-team').textContent = 'Team To-Do – ' + t.name;
+  $('#print-meta').textContent = 'Stand: ' + fmtDate(today()) + ' · Gedruckt von: ' + who();
+  updateHeaderSubtitle();
+
+  $('#fab-wrap').hidden = !hasAccess || !canW;
+  $('#no-access-box').hidden = hasAccess;
+  $('#app-content').hidden = !hasAccess;
+  if (!hasAccess){
+    $('#no-access-text').textContent = 'Kein Zugriff auf „' + t.name + '“ für ' + currentUserDisplay() + '.';
+    $('#deadline-banner').hidden = true;
+    return;
+  }
+
+  const live = (t.items || []).filter(i => !i.deleted);
+  const todosAndEvents = live.filter(i => i.type !== 'note');
+  const openCount = todosAndEvents.filter(i => i.status === 'open').length;
+  const progCount = todosAndEvents.filter(i => i.status === 'progress').length;
+  const doneCount = todosAndEvents.filter(i => i.status === 'done').length;
+  const overdueCount = live.filter(i => deadlineState(i) === 'overdue').length;
+  const soonCount = live.filter(i => deadlineState(i) === 'soon').length;
+
+  $('#hero-label').textContent = t.name + ' – Übersicht';
+  $('#hero-val').textContent = (openCount + progCount) + ' offen';
+  const stats = [];
+  if (overdueCount) stats.push(`<span class="hero-stat bad">⚠ ${overdueCount} überfällig</span>`);
+  if (soonCount) stats.push(`<span class="hero-stat warn">⏱ ${soonCount} bald fällig</span>`);
+  if (progCount) stats.push(`<span class="hero-stat">${progCount} in Arbeit</span>`);
+  stats.push(`<span class="hero-stat ok">✓ ${doneCount} erledigt</span>`);
+  $('#hero-stats').innerHTML = stats.join('');
+
+  // In-App Banner für auslaufende Deadlines
+  const banner = $('#deadline-banner');
+  if (overdueCount || soonCount){
+    banner.hidden = false;
+    banner.className = 'banner ' + (overdueCount ? 'bad' : 'warn');
+    const parts = [];
+    if (overdueCount) parts.push(`${overdueCount} überfällig`);
+    if (soonCount) parts.push(`${soonCount} bald fällig (heute bis +2 Tage)`);
+    $('#deadline-banner-txt').textContent = 'Deadline-Hinweis: ' + parts.join(' · ') + '.';
+    $('#b-notify-quick').textContent = cfg.notify ? 'Hinweise aktiv' : 'Aktivieren';
+  } else {
+    banner.hidden = true;
+  }
+
+  // Filter Dropdown für Zuständige füllen
+  const selA = $('#q-assignee');
+  const prevA = F.assignee;
+  const perms = ensureRights(t).perms;
+  const emails = Object.keys(perms).sort();
+  selA.innerHTML = '<option value="all">Alle Personen</option>' +
+    emails.map(m => `<option value="${esc(m)}" ${m === prevA ? 'selected' : ''}>${esc(perms[m].name || m)}</option>`).join('');
+
+  document.querySelectorAll('#tabs button').forEach(btn => {
+    btn.setAttribute('aria-pressed', btn.dataset.tab === curTab);
+  });
+
+  // Filtern
+  let shown = live.filter(i => {
+    if (curTab !== 'all'){
+      if (i.type === 'note') return false;
+      if (i.status !== curTab) return false;
+    }
+    if (F.type !== 'all' && i.type !== F.type) return false;
+    if (F.assignee !== 'all' && normEmail(i.assignee) !== F.assignee) return false;
+    if (F.q){
+      const hay = [i.title, i.note, getAssigneeName(t, i.assignee), TYPE_LABEL[i.type], fmtDate(i.date)].join(' ').toLowerCase();
+      if (!F.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+    }
+    return true;
+  });
+
+  // Sortieren
+  shown.sort((a, b) => {
+    if (sortMode === 'newest') return (b.updated || 0) - (a.updated || 0);
+    if (sortMode === 'deadline'){
+      const da = a.date || '9999-12-31', db = b.date || '9999-12-31';
+      return da.localeCompare(db) || (b.updated || 0) - (a.updated || 0);
+    }
+    // smart: angepinnt oben, erledigt unten, dann Deadline
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    const ad = a.type !== 'note' && a.status === 'done';
+    const bd = b.type !== 'note' && b.status === 'done';
+    if (ad !== bd) return ad ? 1 : -1;
+    const da = a.date || '9999-12-31', db = b.date || '9999-12-31';
+    return da.localeCompare(db) || (b.updated || 0) - (a.updated || 0);
+  });
+
+  const filtersOn = !!(F.q || F.type !== 'all' || F.assignee !== 'all');
+  $('#srch-n').textContent = filtersOn ? ' (aktiv)' : '';
+  $('#count').textContent = shown.length + (shown.length === 1 ? ' Eintrag' : ' Einträge');
+
+  const L = $('#list');
+  if (!shown.length){
+    L.innerHTML = '<div class="empty">Keine Einträge gefunden.' + (canW ? '<br>Tippe auf „+ Neu“, um einen Eintrag anzulegen.' : '') + '</div>';
+    return;
+  }
+
+  L.innerHTML = shown.map(i => {
+    const isNote = i.type === 'note';
+    const isDone = !isNote && i.status === 'done';
+    const ds = deadlineState(i);
+    const dlText = i.date ? (fmtDate(i.date) + (i.time ? ' ' + i.time : '')) : '';
+    const dlClass = ds === 'overdue' ? 'bad' : ds === 'soon' ? 'warn' : '';
+    const dlPrefix = ds === 'overdue' ? 'Überfällig: ' : ds === 'soon' ? 'Bald: ' : '';
+    const checkCls = isNote ? 'note' : (i.status === 'done' ? 'done' : i.status === 'progress' ? 'prog' : '');
+    const checkIcon = isNote ? 'ℹ' : (i.status === 'done' ? '✓' : i.status === 'progress' ? '•' : '');
+    const assName = i.assignee ? getAssigneeName(t, i.assignee) : '';
+
+    return `<div class="row ${i.pinned ? 'is-pinned' : ''} ${isDone ? 'is-done' : ''}" data-id="${esc(i.id)}">
+      <button class="checkbtn ${checkCls}" ${isNote || !canW ? 'disabled' : 'data-act="toggle"'} aria-label="Status umschalten">${checkIcon}</button>
+      <div class="l">
+        <div class="t">${esc(i.title || '(Ohne Titel)')}</div>
+        ${i.note ? `<div class="subt">${esc(i.note)}</div>` : ''}
+        <div class="chips">
+          ${i.pinned ? '<span class="chip pin">Angepinnt</span>' : ''}
+          <span class="chip">${TYPE_LABEL[i.type]}</span>
+          ${!isNote ? `<span class="chip ${i.status === 'done' ? 'ok' : i.status === 'progress' ? 'open' : ''}">${STAT_LABEL[i.status]}</span>` : ''}
+          ${dlText ? `<span class="chip ${dlClass}">${dlPrefix}${esc(dlText)}</span>` : ''}
+          ${assName ? `<span class="chip">${esc(assName)}</span>` : ''}
+        </div>
+      </div>
+      <div class="r">
+        ${canW ? '<button class="editbtn" data-act="edit">Bearbeiten</button>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- Speed Dial FAB ---------- */
+function closeFab(){
+  $('#fab-menu').hidden = true;
+  $('#fab-backdrop').hidden = true;
+  $('#b-add').setAttribute('aria-expanded', 'false');
+  $('#b-add').textContent = '+ Neu';
+}
+function toggleFab(){
+  if (!canWriteTeam(cur())) return;
+  const open = $('#fab-menu').hidden;
+  if (!open){ closeFab(); return; }
+  $('#fab-menu').hidden = false;
+  $('#fab-backdrop').hidden = false;
+  $('#b-add').setAttribute('aria-expanded', 'true');
+  $('#b-add').textContent = '× Schließen';
+}
+$('#b-add').onclick = toggleFab;
+$('#fab-backdrop').onclick = closeFab;
+$('#fab-todo').onclick = () => { closeFab(); openEdit(null, 'todo'); };
+$('#fab-event').onclick = () => { closeFab(); openEdit(null, 'event'); };
+$('#fab-note').onclick = () => { closeFab(); openEdit(null, 'note'); };
+
+/* ---------- Eintrag Dialog ---------- */
+const setRadio = (n, v) => { const el = document.querySelector(`input[name=${n}][value=${v}]`); if (el) el.checked = true; };
+const getRadio = n => { const el = document.querySelector(`input[name=${n}]:checked`); return el ? el.value : ''; };
+
+function updateDlgTypeUi(){
+  const tp = getRadio('type');
+  $('#status-wrap').hidden = tp === 'note';
+  $('#deadline-wrap').hidden = tp === 'note';
+  $('#assignee-wrap').hidden = tp === 'note';
+}
+$('#dlg').addEventListener('change', ev => { if (ev.target.name === 'type') updateDlgTypeUi(); });
+
+function openEdit(id, defaultType){
+  const t = cur();
+  const perms = ensureRights(t).perms;
+  const emails = Object.keys(perms).sort();
+  $('#f-assignee').innerHTML = '<option value="">– Nicht zugewiesen –</option>' +
+    emails.map(m => `<option value="${esc(m)}">${esc(perms[m].name || m)}</option>`).join('');
+
+  const item = id ? t.items.find(x => x.id === id) : {
+    type: defaultType || 'todo', status:'open', title:'', note:'',
+    assignee: currentUserEmail(), date: defaultType === 'event' ? today() : '', time:'', pinned:false, log:[]
+  };
+  editId = id || null;
+  setRadio('type', item.type);
+  setRadio('status', item.status || 'open');
+  updateDlgTypeUi();
+  $('#f-title').value = item.title || '';
+  $('#f-note').value = item.note || '';
+  $('#f-date').value = item.date || '';
+  $('#f-time').value = item.time || '';
+  $('#f-assignee').value = normEmail(item.assignee);
+  $('#f-pinned').checked = !!item.pinned;
+
+  const log = id ? (item.log || []) : [];
+  $('#f-log').hidden = !log.length;
+  $('#f-log').open = false;
+  $('#f-log-list').innerHTML = log.slice().reverse().map(l =>
+    `<div class="logline"><b>${esc(l.by || '?')}</b> · ${fmtTs(l.t)}<br>${esc(l.w)}</div>`
+  ).join('');
+
+  $('#f-del').hidden = !id;
+  $('#dlg-title').textContent = id ? 'Eintrag bearbeiten' : ('Neuer Eintrag (' + TYPE_LABEL[item.type] + ')');
+  $('#dlg').showModal();
+}
+
+function saveEntry(){
+  const title = $('#f-title').value.trim();
+  if (!title){ $('#f-title').focus(); return; }
+  const tp = getRadio('type');
+  const data = {
+    type: tp,
+    title,
+    status: tp === 'note' ? 'open' : getRadio('status'),
+    date: tp === 'note' ? '' : $('#f-date').value,
+    time: tp === 'note' ? '' : $('#f-time').value,
+    assignee: tp === 'note' ? '' : $('#f-assignee').value,
+    note: $('#f-note').value.trim(),
+    pinned: $('#f-pinned').checked,
+    updated: Date.now()
+  };
+  const t = cur();
+  if (editId){
+    const item = t.items.find(x => x.id === editId);
+    Object.assign(item, data);
+    item.log = item.log || [];
+    item.log.push({t:Date.now(), by:who(), w:'Bearbeitet'});
+    toast('Änderungen gespeichert.');
+  } else {
+    t.items.push(Object.assign({
+      id: uid(), deleted:false,
+      log:[{t:Date.now(), by:who(), w:'Angelegt (' + TYPE_LABEL[tp] + ')'}]
+    }, data));
+    toast(TYPE_LABEL[tp] + ' angelegt.');
+  }
+  $('#dlg').close();
+  save();
+}
+
+$('#f-save').onclick = saveEntry;
+$('#f-cancel').onclick = () => $('#dlg').close();
+$('#f-del').onclick = () => {
+  if (!confirm('Diesen Eintrag wirklich löschen?')) return;
+  const item = cur().items.find(x => x.id === editId);
+  if (item){
+    item.deleted = true;
+    item.updated = Date.now();
+    item.log = item.log || [];
+    item.log.push({t:Date.now(), by:who(), w:'Gelöscht'});
+  }
+  $('#dlg').close();
+  save();
+  toast('Eintrag gelöscht.');
+};
+
+/* ---------- Liste Aktionen ---------- */
+$('#list').onclick = ev => {
+  const act = ev.target.closest('[data-act]'); if (!act) return;
+  const row = act.closest('.row'); if (!row) return;
+  const t = cur();
+  const item = t.items.find(x => x.id === row.dataset.id);
+  if (!item || !canWriteTeam(t)) return;
+  if (act.dataset.act === 'edit'){
+    openEdit(item.id);
+  } else if (act.dataset.act === 'toggle' && item.type !== 'note'){
+    const order = {open:'progress', progress:'done', done:'open'};
+    item.status = order[item.status] || 'done';
+    item.updated = Date.now();
+    item.log = item.log || [];
+    item.log.push({t:Date.now(), by:who(), w:'Status → ' + STAT_LABEL[item.status]});
+    save();
+  }
+};
+
+$('#tabs').onclick = ev => {
+  const b = ev.target.closest('button[data-tab]'); if (!b) return;
+  curTab = b.dataset.tab; render();
+};
+$('#sortfilter').onchange = ev => { sortMode = ev.target.value; render(); };
+['q-text','q-type','q-assignee'].forEach(id => {
+  $('#' + id).addEventListener('input', () => {
+    F.q = $('#q-text').value.trim();
+    F.type = $('#q-type').value;
+    F.assignee = $('#q-assignee').value;
+    render();
+  });
+});
+$('#q-reset').onclick = () => {
+  $('#q-text').value = ''; $('#q-type').value = 'all'; $('#q-assignee').value = 'all';
+  F.q = ''; F.type = 'all'; F.assignee = 'all';
+  render();
+};
+
+/* ---------- Teams wechseln & Admin ---------- */
+function renderTeamPicker(){
+  $('#tm-list').innerHTML = store.teams.map(t => {
+    const open = (t.items || []).filter(i => !i.deleted && i.type !== 'note' && i.status !== 'done').length;
+    return `<div class="bk-row">
+      <button class="bk" data-id="${esc(t.id)}" ${t.id === cur().id ? 'aria-current="true"' : ''}>
+        <span>${esc(t.name)}</span>
+        <small>${open} offen${canAccessTeam(t) ? '' : ' · Kein Zugriff'}</small>
+      </button>
+    </div>`;
+  }).join('');
+}
+$('#b-teams').onclick = () => { renderTeamPicker(); $('#dlgTeams').showModal(); };
+$('#tm-close').onclick = () => $('#dlgTeams').close();
+$('#tm-manage').onclick = () => { $('#dlgTeams').close(); openSub('dlgTeamAdmin', openTeamAdmin); };
+$('#tm-list').onclick = ev => {
+  const b = ev.target.closest('.bk'); if (!b) return;
+  store.current = b.dataset.id; curTab = 'all'; persist(); render(); $('#dlgTeams').close();
+};
+
+function openTeamAdmin(){
+  adminTeamId = cur().id;
+  loadTeamAdmin();
+}
+function loadTeamAdmin(){
+  const t = store.teams.find(x => x.id === adminTeamId) || cur();
+  adminTeamId = t.id;
+  $('#ta-sel').innerHTML = store.teams.map(x =>
+    `<option value="${esc(x.id)}" ${x.id === t.id ? 'selected' : ''}>${esc(x.name)}</option>`
+  ).join('');
+  $('#ta-name').value = t.name;
+  $('#ta-rm-hint').textContent = store.teams.length <= 1
+    ? 'Das letzte Team kann nicht gelöscht werden.'
+    : 'Entfernt „' + t.name + '“ mit allen Einträgen von diesem Gerät.';
+  $('#ta-remove').disabled = store.teams.length <= 1;
+}
+$('#ta-sel').onchange = ev => { adminTeamId = ev.target.value; loadTeamAdmin(); };
+$('#nt-create').onclick = () => {
+  const name = $('#nt-name').value.trim();
+  if (!name){ $('#nt-name').focus(); msg('Bitte einen Team-Namen eingeben.'); return; }
+  const perms = {};
+  if (currentUserEmail()){
+    perms[currentUserEmail()] = {name:cfg.userName || currentUserEmail(), access:true, read:true, write:true, admin:true};
+  }
+  const nt = {id:'tm_' + uid(), fileId:null, name, nameUpdated:Date.now(), rights:{updated:Date.now(), perms}, items:[]};
+  store.teams.push(nt);
+  store.current = nt.id;
+  adminTeamId = nt.id;
+  $('#nt-name').value = '';
+  save(); loadTeamAdmin(); msg('Team „' + name + '“ angelegt.');
+};
+$('#ta-rename').onclick = () => {
+  const name = $('#ta-name').value.trim(); if (!name) return;
+  const t = store.teams.find(x => x.id === adminTeamId) || cur();
+  t.name = name; t.nameUpdated = Date.now();
+  save(); loadTeamAdmin(); msg('Team-Name gespeichert.');
+};
+$('#ta-remove').onclick = () => {
+  if (store.teams.length <= 1) return;
+  const t = store.teams.find(x => x.id === adminTeamId) || cur();
+  if (!confirm('Team „' + t.name + '“ wirklich entfernen?')) return;
+  if (t.fileId && !cfg.hidden.includes(t.fileId)){ cfg.hidden.push(t.fileId); saveCfg(); }
+  store.teams = store.teams.filter(x => x.id !== t.id);
+  store.current = store.teams[0].id;
+  adminTeamId = store.current;
+  save(); loadTeamAdmin(); msg('Team entfernt.');
+};
+
+/* ---------- Admin: Benutzerkonten & Rechtematrix ---------- */
+function renderRights(){
+  const tSel = $('#rt-team');
+  const t = store.teams.find(x => x.id === rtTeamId) || cur();
+  rtTeamId = t.id;
+  tSel.innerHTML = store.teams.map(x => `<option value="${esc(x.id)}" ${x.id === t.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('#rt-current-user-text').textContent = currentUserDisplay();
+
+  const perms = ensureRights(t).perms;
+  const emails = Object.keys(perms).sort();
+  if (!emails.length){
+    $('#rt-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--muted)">Noch keine Mitarbeiter eingetragen.</td></tr>';
+    return;
+  }
+  const adm = canAdminTeam(t);
+  $('#rt-tbody').innerHTML = emails.map(mail => {
+    const p = perms[mail];
+    const roleTxt = p.admin ? 'Team-Admin' : p.write ? 'Bearbeiten' : p.read ? 'Nur lesen' : 'Kein Zugriff';
+    const isMe = currentUserEmail() && currentUserEmail() === mail;
+    return `<tr data-email="${esc(mail)}">
+      <td>
+        <div class="u-name">${esc(p.name || mail)}${isMe ? ' <small style="color:var(--accent)">(Du)</small>' : ''}</div>
+        <div class="u-mail">${esc(mail)}</div>
+        <span class="u-role">${roleTxt}</span>
+      </td>
+      <td><input type="checkbox" data-p="access" ${p.access ? 'checked' : ''} ${!adm ? 'disabled' : ''}></td>
+      <td><input type="checkbox" data-p="read" ${p.read ? 'checked' : ''} ${!adm || !p.access ? 'disabled' : ''}></td>
+      <td><input type="checkbox" data-p="write" ${p.write ? 'checked' : ''} ${!adm || !p.access ? 'disabled' : ''}></td>
+      <td><input type="checkbox" data-p="admin" ${p.admin ? 'checked' : ''} ${!adm || !p.access ? 'disabled' : ''}></td>
+      <td><button class="del-u" data-del="${esc(mail)}" ${!adm ? 'disabled' : ''}>Entfernen</button></td>
+    </tr>`;
+  }).join('');
+}
+$('#rt-team').onchange = ev => { rtTeamId = ev.target.value; renderRights(); };
+$('#rt-add-user').onclick = () => {
+  const name = $('#rt-new-name').value.trim();
+  const mail = normEmail($('#rt-new-mail').value);
+  if (!name){ $('#rt-new-name').focus(); msg('Bitte einen Namen eingeben.'); return; }
+  if (!/^\S+@\S+\.\S+$/.test(mail)){ $('#rt-new-mail').focus(); msg('Bitte eine gültige Gmail-Adresse eingeben.'); return; }
+  const t = store.teams.find(x => x.id === rtTeamId) || cur();
+  const r = ensureRights(t);
+  r.perms[mail] = {name, access:true, read:true, write:true, admin:false};
+  r.updated = Date.now();
+  $('#rt-new-name').value = ''; $('#rt-new-mail').value = '';
+  save(); renderRights(); msg(name + ' wurde zum Team hinzugefügt.');
+};
+$('#rt-tbody').onchange = ev => {
+  const cb = ev.target.closest('input[data-p]'); if (!cb) return;
+  const mail = normEmail(cb.closest('tr').dataset.email);
+  const perm = cb.dataset.p;
+  const t = store.teams.find(x => x.id === rtTeamId) || cur();
+  const r = ensureRights(t);
+  const p = r.perms[mail]; if (!p) return;
+  p[perm] = cb.checked;
+  if (perm === 'access' && !cb.checked){ p.read = false; p.write = false; p.admin = false; }
+  if ((perm === 'read' || perm === 'write' || perm === 'admin') && cb.checked) p.access = true;
+  if ((perm === 'write' || perm === 'admin') && cb.checked) p.read = true;
+  if (perm === 'read' && !cb.checked){ p.write = false; p.admin = false; }
+  r.updated = Date.now();
+  save(); renderRights();
+};
+$('#rt-tbody').onclick = ev => {
+  const bt = ev.target.closest('button[data-del]'); if (!bt) return;
+  const mail = normEmail(bt.dataset.del);
+  const t = store.teams.find(x => x.id === rtTeamId) || cur();
+  if (!confirm('Mitarbeiter ' + mail + ' aus „' + t.name + '“ entfernen?')) return;
+  delete ensureRights(t).perms[mail];
+  t.rights.updated = Date.now();
+  save(); renderRights(); msg('Mitarbeiter entfernt.');
+};
+$('#rt-close').onclick = () => $('#dlgRights').close();
+$('#na-teams').onclick = () => $('#b-teams').click();
+$('#na-rights').onclick = () => { rtTeamId = cur().id; renderRights(); $('#dlgRights').showModal(); };
+
+/* ---------- Menü Navigation ---------- */
+const msg = text => {
+  const d = [...document.querySelectorAll('dialog[open]')].reverse().find(x => x.querySelector('.smsg'));
+  if (d) d.querySelector('.smsg').textContent = text;
+};
+function openHub(){
+  $('#m-notify-sub').textContent = cfg.notify ? 'Aktiviert – Hinweise bei fälligen Deadlines' : 'Deaktiviert – tippen zum Aktivieren';
+  $('#m-sync-sub').textContent = cfg.drive ? 'Verbunden' + (cfg.userEmail ? ' (' + cfg.userEmail + ')' : '') : 'Nicht verbunden (lokaler Modus)';
+  $('#dlgMenu').showModal();
+}
+function openSub(id, fn){
+  $('#dlgMenu').close();
+  document.querySelectorAll('.smsg').forEach(x => { x.textContent = ''; });
+  if (fn) fn();
+  $('#' + id).showModal();
+}
+$('#b-set').onclick = openHub;
+$('#m-close').onclick = () => $('#dlgMenu').close();
+$('#m-teams').onclick = () => openSub('dlgTeamAdmin', openTeamAdmin);
+$('#m-rights').onclick = () => openSub('dlgRights', () => { rtTeamId = cur().id; renderRights(); });
+$('#m-share').onclick = () => openSub('dlgShare', () => { $('#sh-info').textContent = 'Aktuelles Team: ' + cur().name; });
+$('#m-backup').onclick = () => openSub('dlgBackup');
+$('#m-sync').onclick = () => openSub('dlgSync', () => {
+  $('#s-cid').value = cfg.clientId || DEFAULT_CLIENT_ID;
+  $('#sync-status').textContent = cfg.drive ? 'Verbunden mit Google Drive.' : 'Nicht verbunden. Daten liegen nur auf diesem Gerät.';
+});
+document.querySelectorAll('[data-back]').forEach(bt => { bt.onclick = () => { bt.closest('dialog').close(); openHub(); }; });
+$('#b-help').onclick = () => $('#dlgHelp').showModal();
+$('#help-close').onclick = () => $('#dlgHelp').close();
+
+/* ---------- Benachrichtigungen ---------- */
+async function toggleNotifications(){
+  if (cfg.notify){
+    cfg.notify = false; saveCfg(); render(); toast('Benachrichtigungen deaktiviert.'); return;
+  }
+  if (!('Notification' in window)){
+    cfg.notify = true; saveCfg(); render(); toast('In-App-Deadline-Hinweise aktiviert.'); return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted'){
+    cfg.notify = true; saveCfg(); render(); checkAndNotifyDeadlines(true); toast('Browser-Benachrichtigungen aktiviert.');
+  } else {
+    toast('Benachrichtigungen wurden im Browser nicht erlaubt.');
+  }
+}
+function checkAndNotifyDeadlines(force){
+  if (!cfg.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const d0 = today();
+  if (!force && cfg.lastNotifiedDay === d0) return;
+  const overdue = [], soon = [];
+  for (const t of store.teams){
+    for (const i of (t.items || [])){
+      if (i.deleted) continue;
+      const ds = deadlineState(i);
+      if (ds === 'overdue') overdue.push(t.name + ': ' + i.title);
+      else if (ds === 'soon') soon.push(t.name + ': ' + i.title);
+    }
+  }
+  if (!overdue.length && !soon.length) return;
+  new Notification('Team To-Do – Deadlines', {
+    body: (overdue.length ? overdue.length + ' überfällig. ' : '') + (soon.length ? soon.length + ' bald fällig.' : '')
+  });
+  cfg.lastNotifiedDay = d0; saveCfg();
+}
+$('#m-notify').onclick = () => { $('#dlgMenu').close(); toggleNotifications(); };
+$('#b-notify-quick').onclick = toggleNotifications;
+
+/* ---------- Drucken & Teilen ---------- */
+function buildShareText(){
+  const t = cur();
+  const live = (t.items || []).filter(i => !i.deleted);
+  const lines = ['Team To-Do: ' + t.name + ' (' + fmtDate(today()) + ')', ''];
+  const addGroup = (label, arr) => {
+    if (!arr.length) return;
+    lines.push(label + ':');
+    arr.forEach(i => {
+      const dl = i.date ? ' [Fällig: ' + fmtDate(i.date) + (i.time ? ' ' + i.time : '') + ']' : '';
+      const ass = i.assignee ? ' (' + getAssigneeName(t, i.assignee) + ')' : '';
+      lines.push((i.status === 'done' ? '[x] ' : i.type === 'note' ? '• ' : '[ ] ') + i.title + dl + ass);
+      if (i.note) lines.push('    ' + i.note.replace(/\n/g, ' '));
+    });
+    lines.push('');
+  };
+  addGroup('Offen / In Arbeit', live.filter(i => i.type !== 'note' && i.status !== 'done'));
+  addGroup('Infonotizen', live.filter(i => i.type === 'note'));
+  addGroup('Erledigt', live.filter(i => i.type !== 'note' && i.status === 'done'));
+  return lines.join('\n').trim();
+}
+$('#sh-print').onclick = () => { $('#dlgShare').close(); setTimeout(() => window.print(), 120); };
+$('#sh-native').onclick = async () => {
+  const text = buildShareText();
+  if (navigator.share){
+    try { await navigator.share({title:'Team To-Do: ' + cur().name, text}); msg('Geteilt.'); } catch(e){}
+  } else {
+    copyTextFallback(text); msg('Teilen nicht verfügbar – als Text in Zwischenablage kopiert.');
+  }
+};
+function copyTextFallback(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+}
+$('#sh-copy').onclick = () => { copyTextFallback(buildShareText()); msg('Team-Liste in Zwischenablage kopiert.'); };
+$('#sh-csv').onclick = () => {
+  const t = cur();
+  const rows = [['Typ','Status','Titel','Notiz','Deadline','Uhrzeit','Zuständig','Angepinnt']];
+  (t.items || []).filter(i => !i.deleted).forEach(i => rows.push([
+    TYPE_LABEL[i.type], i.type === 'note' ? '' : STAT_LABEL[i.status], i.title, i.note || '',
+    i.date || '', i.time || '', getAssigneeName(t, i.assignee), i.pinned ? 'Ja' : 'Nein'
+  ]));
+  const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = t.name.replace(/[^\w\-]+/g, '_') + '-' + today() + '.csv';
+  a.click();
+  msg('CSV heruntergeladen.');
+};
+
+/* ---------- Datensicherung (JSON) ---------- */
+$('#bk-export').onclick = () => {
+  const json = JSON.stringify({app:'teamtodo', version:1, created:new Date().toISOString(), teams:store.teams}, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([json], {type:'application/json'}));
+  a.download = 'teamtodo-sicherung-' + today() + '.json';
+  a.click();
+  msg('Sicherung gespeichert.');
+};
+$('#bk-import').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || d.app !== 'teamtodo' || !Array.isArray(d.teams)) throw new Error('Ungültige Sicherungsdatei.');
+    let added = 0;
+    for (const rt of d.teams){
+      const local = store.teams.find(x => x.id === rt.id);
+      if (!local){ store.teams.push(rt); added++; }
+      else { mergeTeam(local, rt); }
+    }
+    save(); msg('Sicherung eingespielt (' + added + ' neue Teams).');
+  } catch(e){ msg('Fehler: ' + e.message); }
+};
+
+/* ---------- Google Drive Sync ---------- */
+let token = null, tokenExp = 0, syncTimer = null, syncing = false, authFailed = false;
+const setState = t => { $('#sync-state').dataset.last = t; updateHeaderSubtitle(); };
+
+function loadGsi(){
+  return new Promise((res, rej) => {
+    if (window.google && google.accounts) return res();
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = res; s.onerror = () => rej(new Error('Google-Anmeldung nicht erreichbar (offline?)'));
+    document.head.appendChild(s);
+  });
+}
+async function getToken(interactive){
+  if (token && Date.now() < tokenExp) return token;
+  const cid = cfg.clientId || DEFAULT_CLIENT_ID;
+  if (!cid) throw new Error('Keine OAuth Client-ID eingetragen');
+  await loadGsi();
+  return new Promise((res, rej) => {
+    const tc = google.accounts.oauth2.initTokenClient({
+      client_id: cid,
+      scope: 'https://www.googleapis.com/auth/drive',
+      callback: r => {
+        if (r.error) return rej(new Error(r.error));
+        token = r.access_token; tokenExp = Date.now() + (r.expires_in - 60) * 1000; authFailed = false; res(token);
+      },
+      error_callback: e => rej(new Error(e.type || 'Anmeldung abgebrochen'))
+    });
+    tc.requestAccessToken({prompt: interactive ? '' : 'none'});
+  });
+}
+function mergeTeam(local, remote){
+  let localNewer = false;
+  const rm = new Map((remote.items || []).map(e => [e.id, e]));
+  const lm = new Map((local.items || []).map(e => [e.id, e]));
+  for (const [id, re] of rm){
+    const le = lm.get(id);
+    if (!le){ lm.set(id, re); continue; }
+    lm.set(id, (re.updated || 0) > (le.updated || 0) ? re : le);
+  }
+  for (const [id, le] of lm){ const re = rm.get(id); if (!re || (le.updated || 0) > (re.updated || 0)) localNewer = true; }
+  local.items = [...lm.values()];
+  if ((remote.nameUpdated || 0) > (local.nameUpdated || 0)){ local.name = remote.name; local.nameUpdated = remote.nameUpdated; }
+  else if ((local.nameUpdated || 0) > (remote.nameUpdated || 0)) localNewer = true;
+  const rru = (remote.rights && remote.rights.updated) || 0, lru = (local.rights && local.rights.updated) || 0;
+  if (rru > lru) local.rights = remote.rights; else if (lru > rru) localNewer = true;
+  return localNewer;
+}
+async function driveCreate(H, meta, bodyText){
+  const bd = 'tt' + Date.now();
+  const body = new Blob([`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n`, bodyText, `\r\n--${bd}--`]);
+  const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+    {method:'POST', headers:{...H,'Content-Type':'multipart/related; boundary=' + bd}, body});
+  if (!r.ok) throw new Error('Drive-Fehler ' + r.status);
+  return (await r.json()).id;
+}
+async function sync(interactive){
+  if (syncing) return;
+  syncing = true; setState('Synchronisiere …');
+  try {
+    const H = {Authorization: 'Bearer ' + await getToken(interactive)};
+    if (!cfg.userEmail){
+      const ur = await fetch(API + '/about?fields=user(displayName,emailAddress)', {headers:H});
+      if (ur.ok){ const u = (await ur.json()).user || {}; cfg.userName = u.displayName || ''; cfg.userEmail = u.emailAddress || ''; saveCfg(); }
+    }
+    const q = "name contains '" + PREFIX.slice(0, -1) + "' and trashed=false";
+    const r = await fetch(`${API}/files?fields=files(id,name)&pageSize=100&q=${encodeURIComponent(q)}`, {headers:H});
+    if (r.ok){
+      for (const f of (await r.json()).files || []){
+        if (!f.name.startsWith(PREFIX) || cfg.hidden.includes(f.id) || store.teams.some(t => t.fileId === f.id)) continue;
+        const c = await fetch(`${API}/files/${f.id}?alt=media`, {headers:H});
+        if (!c.ok) continue;
+        const d = await c.json();
+        d.fileId = f.id;
+        store.teams.push(d);
+      }
+    }
+    for (const t of store.teams){
+      const json = JSON.stringify({id:t.id, name:t.name, nameUpdated:t.nameUpdated, rights:t.rights, items:t.items});
+      if (!t.fileId){
+        const slug = t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'team';
+        t.fileId = await driveCreate(H, {name:PREFIX + slug + '-' + t.id + '.json', mimeType:'application/json'}, json);
+      } else {
+        const rr = await fetch(`${API}/files/${t.fileId}?alt=media`, {headers:H});
+        if (rr.ok){
+          const needUp = mergeTeam(t, await rr.json());
+          if (needUp){
+            await fetch(`https://www.googleapis.com/upload/drive/v3/files/${t.fileId}?uploadType=media`,
+              {method:'PATCH', headers:{...H,'Content-Type':'application/json'}, body:JSON.stringify({id:t.id, name:t.name, nameUpdated:t.nameUpdated, rights:t.rights, items:t.items})});
+          }
+        }
+      }
+    }
+    persist(); render();
+    setState('Synchronisiert um ' + new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}));
+  } catch(e){
+    if (!interactive) authFailed = true;
+    setState('Sync fehlgeschlagen: ' + e.message);
+  } finally { syncing = false; }
+}
+function scheduleSync(){
+  if (!cfg.drive || authFailed) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => sync(false), 2500);
+}
+$('#b-sync').onclick = () => sync(true);
+$('#s-connect').onclick = () => {
+  const v = $('#s-cid').value.trim();
+  if (!v){ $('#s-cid').focus(); return; }
+  cfg.clientId = v; cfg.drive = true; saveCfg(); authFailed = false;
+  $('#b-sync').hidden = false; $('#dlgSync').close(); sync(true);
+};
+$('#s-syncnow').onclick = () => { if (!cfg.drive) msg('Bitte zuerst verbinden.'); else { $('#dlgSync').close(); sync(true); } };
+$('#s-off').onclick = () => {
+  if (!confirm('Verbindung zu Google Drive trennen?')) return;
+  cfg.drive = false; token = null; saveCfg(); $('#b-sync').hidden = true; setState('Nur lokal gespeichert'); msg('Getrennt.');
+};
+
+/* ---------- Start ---------- */
+$('#b-sync').hidden = !cfg.drive;
+render();
+setTimeout(() => checkAndNotifyDeadlines(false), 800);
+if (cfg.drive) sync(false);
+setInterval(() => { if (cfg.drive && !document.hidden && !authFailed) sync(false); }, 60000);
+})();
+</script>
+</body>
+</html>
