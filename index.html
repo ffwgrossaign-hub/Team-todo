@@ -113,6 +113,43 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .icsbtn:hover{background:var(--chip)}
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
 
+/* Meine-Schnellfilter Chip */
+.quick-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.mine-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.mine-btn[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.mine-hint{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* RSVP Pill-Buttons bei Terminen */
+.rsvp-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rsvp-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.rsvp-btn:hover{background:var(--chip)}
+.rsvp-btn.yes.active{background:color-mix(in srgb,var(--in) 18%,transparent);border-color:var(--in);color:var(--in)}
+.rsvp-btn.maybe.active{background:color-mix(in srgb,var(--warn) 20%,transparent);border-color:var(--warn);color:var(--warn)}
+.rsvp-btn.no.active{background:color-mix(in srgb,var(--bad) 16%,transparent);border-color:var(--bad);color:var(--bad)}
+
+/* Unteraufgaben & Kommentare im Dialog */
+.sub-box,.cmt-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.sub-box-head,.cmt-box-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.sub-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.sub-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.sub-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none;cursor:pointer}
+.sub-item span{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.sub-item.done span{text-decoration:line-through;color:var(--muted)}
+.sub-del{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
+.sub-del:hover{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.inline-add{display:flex;gap:6px}
+.inline-add input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.inline-add button{flex:none;padding:9px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:8px;font-weight:700;cursor:pointer}
+.cmt-list{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;margin-bottom:8px}
+.cmt-item{padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.cmt-meta{font-size:11px;color:var(--muted);margin-bottom:2px;display:flex;justify-content:space-between;gap:8px}
+.cmt-meta b{color:var(--ink)}
+.cmt-text{white-space:pre-line;overflow-wrap:anywhere}
+.rsvp-summary{padding:9px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;margin-top:10px}
+.rsvp-summary .r-line{margin:3px 0}
+.rsvp-summary .r-lbl{font-weight:600}
+
 /* Toast Nachricht */
 .toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);
   background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;font-weight:500;
@@ -198,7 +235,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .print-header{display:none}
 @media print{
   body{background:#fff!important;color:#000!important;padding:0!important;font-size:11pt}
-  header,.tabs,.srch,.filter,.fab-wrap,#fab-backdrop,.editbtn,.icsbtn,.checkbtn,.banner,.toast,dialog{display:none!important}
+  header,.tabs,.quick-bar,.srch,.filter,.fab-wrap,#fab-backdrop,.editbtn,.icsbtn,.rsvp-bar,.checkbtn,.banner,.toast,dialog{display:none!important}
   main{max-width:100%!important;padding:0!important}
   .print-header{display:flex!important;align-items:center;gap:14px;border-bottom:2px solid #b3121a;padding-bottom:10px;margin-bottom:14px}
   .print-header .p-logo{width:54px;height:54px;flex:none;border-radius:10px;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
@@ -272,6 +309,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <button data-tab="progress" aria-pressed="false">In Arbeit</button>
       <button data-tab="events" aria-pressed="false">Termine</button>
       <button data-tab="done" aria-pressed="false">Erledigt</button>
+    </div>
+
+    <div class="quick-bar">
+      <button type="button" class="mine-btn" id="b-mine" aria-pressed="false">👤 Meine</button>
+      <span class="mine-hint" id="mine-hint"></span>
     </div>
 
     <div class="hero">
@@ -372,6 +414,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <input type="text" id="f-location" placeholder="z. B. Vereinsheim, Online" autocomplete="off">
     </div>
 
+    <div id="repeat-wrap">
+      <label class="f" for="f-repeat">Wiederholung</label>
+      <select id="f-repeat">
+        <option value="none">Keine</option>
+        <option value="daily">Täglich</option>
+        <option value="weekly">Wöchentlich</option>
+        <option value="monthly">Monatlich</option>
+        <option value="yearly">Jährlich</option>
+      </select>
+    </div>
+
     <div id="assignee-wrap" class="two-col">
       <div>
         <label class="f" for="f-assignee1" id="l-assignee1">Zuständig (1)</label>
@@ -386,9 +439,38 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <label class="f" for="f-note">Notiz / Beschreibung (freies Textfeld)</label>
     <textarea id="f-note" placeholder="Weitere Infos, Checkpunkte oder Hinweise für das Team …"></textarea>
 
+    <!-- Unteraufgaben / Checkliste (nur für To-Dos) -->
+    <div id="subtasks-wrap" class="sub-box">
+      <div class="sub-box-head">
+        <span>Checkliste / Unteraufgaben</span>
+        <span id="sub-progress"></span>
+      </div>
+      <div class="sub-list" id="sub-list"></div>
+      <div class="inline-add">
+        <input type="text" id="sub-input" placeholder="Neue Unteraufgabe hinzufügen …" autocomplete="off">
+        <button type="button" id="sub-add" aria-label="Unteraufgabe hinzufügen">+</button>
+      </div>
+    </div>
+
+    <!-- RSVP Übersicht im Dialog (nur für Termine) -->
+    <div id="rsvp-dlg-wrap" class="rsvp-summary" hidden></div>
+
     <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px">
       <input type="checkbox" id="f-pinned"> Oben im Team anpinnen
     </label>
+
+    <!-- Kommentarfunktion (beim Bearbeiten) -->
+    <div id="comments-wrap" class="cmt-box" hidden>
+      <div class="cmt-box-head">
+        <span>Kommentare</span>
+        <span id="cmt-count"></span>
+      </div>
+      <div class="cmt-list" id="cmt-list"></div>
+      <div class="inline-add">
+        <input type="text" id="cmt-input" placeholder="Kommentar schreiben …" autocomplete="off">
+        <button type="button" id="cmt-add">Senden</button>
+      </div>
+    </div>
 
     <details id="f-log" hidden><summary>Änderungsprotokoll dieses Eintrags</summary><div id="f-log-list"></div></details>
 
@@ -625,6 +707,7 @@ const safeParse = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) |
 
 const TYPE_LABEL = {todo:'To-Do', event:'Termin', note:'Infonotiz'};
 const STAT_LABEL = {open:'Offen', progress:'In Arbeit', done:'Erledigt'};
+const REPEAT_LABEL = {none:'Keine', daily:'Täglich', weekly:'Wöchentlich', monthly:'Monatlich', yearly:'Jährlich'};
 
 /* ---------- Initialdaten ---------- */
 function createDemoStore(){
@@ -657,6 +740,14 @@ function createDemoStore(){
             id: uid(), type:'todo', status:'progress', title:'Einladungen per E-Mail versenden',
             note:'Entwurf liegt im gemeinsamen Ordner. Bitte vor dem Versand noch das Datum prüfen.',
             assignee:'anna.weber@gmail.com', assignee2:'max.mustermann@gmail.com', date: addDays(t0, 1), time:'18:00', endtime:'', location:'',
+            repeat:'none',
+            subtasks:[
+              {id:uid(), text:'Datum und Uhrzeit prüfen', done:true},
+              {id:uid(), text:'E-Mail-Verteiler aktualisieren', done:false}
+            ],
+            comments:[
+              {id:uid(), t:Date.now() - 3600e3, by:'Anna Weber', text:'Entwurf ist fast fertig, nur die Adresse noch checken.'}
+            ],
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Anna Weber', w:'Status auf In Arbeit geändert'}]
           },
@@ -664,6 +755,9 @@ function createDemoStore(){
             id: uid(), type:'event', status:'open', title:'Vorbereitungstreffen im Vereinsheim',
             note:'Kurze Abstimmung zu Aufbauplan, Schichten und Kasse.',
             assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, 4), time:'19:30', endtime:'21:00', location:'Vereinsheim',
+            repeat:'monthly',
+            rsvp:{'max.mustermann@gmail.com':'yes', 'anna.weber@gmail.com':'maybe'},
+            comments:[],
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Termin angelegt'}]
           },
@@ -723,8 +817,8 @@ if (!store || !Array.isArray(store.teams) || !store.teams.length){
   store = createDemoStore();
   localStorage.setItem(LS, JSON.stringify(store));
 }
-
-let curTab = 'all', sortMode = 'smart', editId = null, rtTeamId = null, adminTeamId = null;
+let curTab = 'all', sortMode = 'smart', editId = null, rtTeamId = null, adminTeamId = null, onlyMine = false;
+let draftSubtasks = [], draftComments = [];
 const F = {q:'', type:'all', assignee:'all'};
 
 const cur = () => store.teams.find(t => t.id === store.current) || store.teams[0];
@@ -791,6 +885,63 @@ function who(){
     if (p && p.name) return p.name;
   }
   return cfg.userName || cfg.userEmail || 'Lokal';
+}
+function activeMineEmail(t){
+  const mail = currentUserEmail();
+  if (mail) return mail;
+  const emails = Object.keys(ensureRights(t).perms).sort();
+  return emails[0] || '';
+}
+function myRsvpKey(){
+  return currentUserEmail() || 'lokal';
+}
+function calcNextDate(dateStr, repeat){
+  const base = dateStr || today();
+  const d = new Date(base + 'T12:00:00');
+  if (repeat === 'daily') d.setDate(d.getDate() + 1);
+  else if (repeat === 'weekly') d.setDate(d.getDate() + 7);
+  else if (repeat === 'monthly') d.setMonth(d.getMonth() + 1);
+  else if (repeat === 'yearly') d.setFullYear(d.getFullYear() + 1);
+  else return dateStr;
+  return d.toISOString().slice(0, 10);
+}
+function spawnNextRecurringTodo(t, item){
+  if (item.type !== 'todo' || !item.repeat || item.repeat === 'none') return null;
+  const nextDate = calcNextDate(item.date || today(), item.repeat);
+  const nextSubtasks = (item.subtasks || []).map(s => ({id:uid(), text:s.text, done:false}));
+  const copy = {
+    id: uid(),
+    type: 'todo',
+    status: 'open',
+    title: item.title,
+    note: item.note || '',
+    assignee: item.assignee || '',
+    assignee2: item.assignee2 || '',
+    date: nextDate,
+    time: item.time || '',
+    endtime: '',
+    location: '',
+    repeat: item.repeat,
+    subtasks: nextSubtasks,
+    comments: [],
+    pinned: !!item.pinned,
+    deleted: false,
+    updated: Date.now(),
+    log: [{t:Date.now(), by:who(), w:'Automatisch angelegt (Wiederholung: ' + (REPEAT_LABEL[item.repeat] || item.repeat) + ')'}]
+  };
+  t.items = t.items || [];
+  t.items.push(copy);
+  return copy;
+}
+function getRsvpCounts(item){
+  const rsvp = item.rsvp || {};
+  let yes = 0, maybe = 0, no = 0;
+  Object.values(rsvp).forEach(v => {
+    if (v === 'yes') yes++;
+    else if (v === 'maybe') maybe++;
+    else if (v === 'no') no++;
+  });
+  return {yes, maybe, no};
 }
 
 /* ---------- Deadline & Termin Status ---------- */
@@ -954,12 +1105,29 @@ function render(){
     btn.setAttribute('aria-pressed', btn.dataset.tab === curTab);
   });
 
+  // „Meine“-Button Status & Hinweis
+  const mineBtn = $('#b-mine');
+  const mineMail = activeMineEmail(t);
+  if (mineBtn) mineBtn.setAttribute('aria-pressed', String(onlyMine));
+  if ($('#mine-hint')){
+    if (onlyMine){
+      $('#mine-hint').textContent = mineMail
+        ? ('Filter: ' + getAssigneeName(t, mineMail) + (currentUserEmail() ? '' : ' (lokal)'))
+        : 'Keine Person zugeordnet';
+    } else {
+      $('#mine-hint').textContent = '';
+    }
+  }
+
   let shown = live.filter(i => {
     if (curTab === 'events'){
       if (i.type !== 'event') return false;
     } else if (curTab !== 'all'){
       if (i.type !== 'todo') return false;
       if (i.status !== curTab) return false;
+    }
+    if (onlyMine){
+      if (!mineMail || !getItemAssignees(i).includes(mineMail)) return false;
     }
     if (F.type !== 'all' && i.type !== F.type) return false;
     if (F.assignee !== 'all' && !getItemAssignees(i).includes(F.assignee)) return false;
@@ -1023,6 +1191,7 @@ function render(){
 
     let chipsHtml = '';
     if (i.pinned) chipsHtml += '<span class="chip pin">Angepinnt</span>';
+    let rsvpHtml = '';
     if (isEvent){
       chipsHtml += '<span class="chip ev">Termin</span>';
       if (evState === 'past') chipsHtml += '<span class="chip past">Vorbei</span>';
@@ -1034,7 +1203,22 @@ function render(){
         chipsHtml += `<span class="chip">${esc(fmtDate(i.date))} (Ganztägig)</span>`;
       }
       if (i.location) chipsHtml += `<span class="chip">📍 ${esc(i.location)}</span>`;
+      if (i.repeat && i.repeat !== 'none') chipsHtml += `<span class="chip">↻ ${esc(REPEAT_LABEL[i.repeat] || i.repeat)}</span>`;
       if (assName) chipsHtml += `<span class="chip">${esc(assName)}</span>`;
+
+      // RSVP Zähler & Pill-Buttons
+      const rc = getRsvpCounts(i);
+      const myKey = myRsvpKey();
+      const myVote = (i.rsvp && i.rsvp[myKey]) || '';
+      if (canW){
+        rsvpHtml = `<div class="rsvp-bar" role="group" aria-label="Teilnahme">
+          <button type="button" class="rsvp-btn yes ${myVote === 'yes' ? 'active' : ''}" data-act="rsvp" data-vote="yes">✓ Zusage ${rc.yes}</button>
+          <button type="button" class="rsvp-btn maybe ${myVote === 'maybe' ? 'active' : ''}" data-act="rsvp" data-vote="maybe">? Unsicher ${rc.maybe}</button>
+          <button type="button" class="rsvp-btn no ${myVote === 'no' ? 'active' : ''}" data-act="rsvp" data-vote="no">✕ Absage ${rc.no}</button>
+        </div>`;
+      } else if (rc.yes || rc.maybe || rc.no){
+        chipsHtml += `<span class="chip">✓ ${rc.yes} · ? ${rc.maybe} · ✕ ${rc.no}</span>`;
+      }
     } else {
       chipsHtml += `<span class="chip">${TYPE_LABEL[i.type]}</span>`;
       if (isTodo){
@@ -1044,9 +1228,17 @@ function render(){
         const dlPrefix = ds === 'overdue' ? 'Überfällig: ' : ds === 'soon' ? 'Bald: ' : '';
         chipsHtml += `<span class="chip ${i.status === 'done' ? 'ok' : i.status === 'progress' ? 'open' : ''}">${STAT_LABEL[i.status]}</span>`;
         if (dlText) chipsHtml += `<span class="chip ${dlClass}">${dlPrefix}${esc(dlText)}</span>`;
+        if (i.repeat && i.repeat !== 'none') chipsHtml += `<span class="chip">↻ ${esc(REPEAT_LABEL[i.repeat] || i.repeat)}</span>`;
+        const subs = Array.isArray(i.subtasks) ? i.subtasks : [];
+        if (subs.length){
+          const subDone = subs.filter(s => s.done).length;
+          chipsHtml += `<span class="chip ${subDone === subs.length ? 'ok' : ''}">☑ ${subDone}/${subs.length}</span>`;
+        }
         if (assName) chipsHtml += `<span class="chip">${esc(assName)}</span>`;
       }
     }
+    const cmtLen = Array.isArray(i.comments) ? i.comments.length : 0;
+    if (cmtLen) chipsHtml += `<span class="chip">💬 ${cmtLen}</span>`;
 
     return `<div class="row ${i.pinned ? 'is-pinned' : ''} ${isDone ? 'is-done' : ''} ${isPastEvent ? 'is-past' : ''}" data-id="${esc(i.id)}">
       ${leftHtml}
@@ -1054,6 +1246,7 @@ function render(){
         <div class="t">${esc(i.title || '(Ohne Titel)')}</div>
         ${i.note ? `<div class="subt">${esc(i.note)}</div>` : ''}
         <div class="chips">${chipsHtml}</div>
+        ${rsvpHtml}
       </div>
       <div class="r">
         ${canW ? '<button class="editbtn" data-act="edit">Bearbeiten</button>' : ''}
@@ -1096,6 +1289,7 @@ function updateDlgTypeUi(){
   const tp = getRadio('type');
   const isNote = tp === 'note';
   const isEvent = tp === 'event';
+  const isTodo = tp === 'todo';
   const dw = $('#deadline-wrap');
 
   if ($('#status-wrap')) $('#status-wrap').hidden = isNote || isEvent;
@@ -1105,7 +1299,10 @@ function updateDlgTypeUi(){
   }
   if ($('#endtime-wrap')) $('#endtime-wrap').hidden = !isEvent;
   if ($('#location-wrap')) $('#location-wrap').hidden = !isEvent;
+  if ($('#repeat-wrap')) $('#repeat-wrap').hidden = isNote;
   if ($('#assignee-wrap')) $('#assignee-wrap').hidden = isNote;
+  if ($('#subtasks-wrap')) $('#subtasks-wrap').hidden = !isTodo;
+  if ($('#rsvp-dlg-wrap')) $('#rsvp-dlg-wrap').hidden = !isEvent || !editId;
 
   if ($('#l-date')) $('#l-date').textContent = isEvent ? 'Datum' : 'Deadline';
   if ($('#l-time')) $('#l-time').textContent = isEvent ? 'Startzeit (opt.)' : 'Uhrzeit (optional)';
@@ -1114,6 +1311,107 @@ function updateDlgTypeUi(){
   if ($('#f-title')) $('#f-title').placeholder = isEvent ? 'z. B. Vorbereitungstreffen im Vereinsheim' : isNote ? 'z. B. Wichtige Telefonnummern' : 'z. B. Getränke für Sommerfest bestellen';
 }
 $('#dlg').addEventListener('change', ev => { if (ev.target.name === 'type') updateDlgTypeUi(); });
+
+function renderDraftSubtasks(){
+  const list = $('#sub-list');
+  const prog = $('#sub-progress');
+  if (!list) return;
+  const done = draftSubtasks.filter(s => s.done).length;
+  if (prog) prog.textContent = draftSubtasks.length ? `${done}/${draftSubtasks.length} erledigt` : '';
+  list.innerHTML = draftSubtasks.map((s, idx) =>
+    `<div class="sub-item ${s.done ? 'done' : ''}" data-idx="${idx}">
+      <input type="checkbox" ${s.done ? 'checked' : ''} data-sub="toggle" aria-label="Unteraufgabe erledigt">
+      <span>${esc(s.text)}</span>
+      <button type="button" class="sub-del" data-sub="del" aria-label="Unteraufgabe löschen">×</button>
+    </div>`
+  ).join('');
+}
+function addDraftSubtask(){
+  const inp = $('#sub-input');
+  if (!inp) return;
+  const text = inp.value.trim();
+  if (!text) return;
+  draftSubtasks.push({id:uid(), text, done:false});
+  inp.value = '';
+  renderDraftSubtasks();
+  inp.focus();
+}
+if ($('#sub-add')) $('#sub-add').onclick = addDraftSubtask;
+if ($('#sub-input')) $('#sub-input').addEventListener('keydown', ev => {
+  if (ev.key === 'Enter'){ ev.preventDefault(); addDraftSubtask(); }
+});
+if ($('#sub-list')){
+  $('#sub-list').addEventListener('change', ev => {
+    const cb = ev.target.closest('[data-sub="toggle"]'); if (!cb) return;
+    const idx = parseInt(cb.closest('.sub-item').dataset.idx, 10);
+    if (draftSubtasks[idx]){ draftSubtasks[idx].done = cb.checked; renderDraftSubtasks(); }
+  });
+  $('#sub-list').addEventListener('click', ev => {
+    const bt = ev.target.closest('[data-sub="del"]'); if (!bt) return;
+    const idx = parseInt(bt.closest('.sub-item').dataset.idx, 10);
+    draftSubtasks.splice(idx, 1);
+    renderDraftSubtasks();
+  });
+}
+
+function renderDraftComments(){
+  const list = $('#cmt-list');
+  const cnt = $('#cmt-count');
+  if (!list) return;
+  if (cnt) cnt.textContent = draftComments.length ? String(draftComments.length) : '';
+  if (!draftComments.length){
+    list.innerHTML = '<div class="hint" style="margin:2px 0">Noch keine Kommentare.</div>';
+    return;
+  }
+  list.innerHTML = draftComments.map(c =>
+    `<div class="cmt-item">
+      <div class="cmt-meta"><b>${esc(c.by || 'Unbekannt')}</b><span>${fmtTs(c.t)}</span></div>
+      <div class="cmt-text">${esc(c.text)}</div>
+    </div>`
+  ).join('');
+  list.scrollTop = list.scrollHeight;
+}
+function addDraftComment(){
+  const inp = $('#cmt-input');
+  if (!inp || !editId) return;
+  const text = inp.value.trim();
+  if (!text) return;
+  const cmt = {id:uid(), t:Date.now(), by:who(), text};
+  draftComments.push(cmt);
+  const item = (cur().items || []).find(x => x.id === editId);
+  if (item){
+    item.comments = item.comments || [];
+    item.comments.push(cmt);
+    item.updated = Date.now();
+    save();
+  }
+  inp.value = '';
+  renderDraftComments();
+  toast('Kommentar gesendet.');
+}
+if ($('#cmt-add')) $('#cmt-add').onclick = addDraftComment;
+if ($('#cmt-input')) $('#cmt-input').addEventListener('keydown', ev => {
+  if (ev.key === 'Enter'){ ev.preventDefault(); addDraftComment(); }
+});
+
+function renderRsvpSummary(t, item){
+  const box = $('#rsvp-dlg-wrap');
+  if (!box) return;
+  if (!item || item.type !== 'event' || !editId){ box.hidden = true; return; }
+  const rsvp = item.rsvp || {};
+  const yes = [], maybe = [], no = [];
+  Object.entries(rsvp).forEach(([k, v]) => {
+    const label = k === 'lokal' ? 'Lokal (du)' : getAssigneeName(t, k);
+    if (v === 'yes') yes.push(label);
+    else if (v === 'maybe') maybe.push(label);
+    else if (v === 'no') no.push(label);
+  });
+  box.hidden = false;
+  box.innerHTML = `<div style="font-weight:700;margin-bottom:4px">Teilnahme-Status (RSVP)</div>
+    <div class="r-line"><span class="r-lbl" style="color:var(--in)">✓ Zusage (${yes.length}):</span> ${yes.length ? esc(yes.join(', ')) : '—'}</div>
+    <div class="r-line"><span class="r-lbl" style="color:var(--warn)">? Unsicher (${maybe.length}):</span> ${maybe.length ? esc(maybe.join(', ')) : '—'}</div>
+    <div class="r-line"><span class="r-lbl" style="color:var(--bad)">✕ Absage (${no.length}):</span> ${no.length ? esc(no.join(', ')) : '—'}</div>`;
+}
 
 function openEdit(id, defaultType){
   const t = cur();
@@ -1138,12 +1436,19 @@ function openEdit(id, defaultType){
     time: '',
     endtime: '',
     location: '',
+    repeat: 'none',
+    subtasks: [],
+    comments: [],
+    rsvp: {},
     pinned: false,
     log: []
   };
   if (!item) return;
 
   editId = id || null;
+  draftSubtasks = Array.isArray(item.subtasks) ? item.subtasks.map(s => ({...s})) : [];
+  draftComments = Array.isArray(item.comments) ? item.comments.map(c => ({...c})) : [];
+
   setRadio('type', item.type || 'todo');
   setRadio('status', item.status || 'open');
   updateDlgTypeUi();
@@ -1154,9 +1459,19 @@ function openEdit(id, defaultType){
   setVal('#f-time', item.time || '');
   setVal('#f-endtime', item.endtime || '');
   setVal('#f-location', item.location || '');
+  setVal('#f-repeat', item.repeat || 'none');
   setVal('#f-assignee1', normEmail(item.assignee));
   setVal('#f-assignee2', normEmail(item.assignee2));
   if ($('#f-pinned')) $('#f-pinned').checked = !!item.pinned;
+
+  setVal('#sub-input', '');
+  renderDraftSubtasks();
+
+  setVal('#cmt-input', '');
+  if ($('#comments-wrap')) $('#comments-wrap').hidden = !id;
+  renderDraftComments();
+
+  renderRsvpSummary(t, item);
 
   const log = id ? (item.log || []) : [];
   if ($('#f-log')){
@@ -1194,6 +1509,8 @@ function saveEntry(){
     time: tp === 'note' ? '' : getVal('#f-time'),
     endtime: tp === 'event' ? getVal('#f-endtime') : '',
     location: tp === 'event' ? getVal('#f-location').trim() : '',
+    repeat: tp === 'note' ? 'none' : (getVal('#f-repeat') || 'none'),
+    subtasks: tp === 'todo' ? draftSubtasks.map(s => ({...s})) : [],
     assignee: tp === 'note' ? '' : a1,
     assignee2: tp === 'note' ? '' : (a2 && a2 !== a1 ? a2 : ''),
     note: getVal('#f-note').trim(),
@@ -1202,17 +1519,23 @@ function saveEntry(){
   };
   const t = cur();
   t.items = t.items || [];
+  let spawned = null;
   if (editId){
     const item = t.items.find(x => x.id === editId);
     if (item){
+      const wasDone = item.status === 'done';
       Object.assign(item, data);
+      item.comments = draftComments.map(c => ({...c}));
       item.log = item.log || [];
       item.log.push({t:Date.now(), by:who(), w:'Bearbeitet'});
+      if (!wasDone && item.type === 'todo' && item.status === 'done'){
+        spawned = spawnNextRecurringTodo(t, item);
+      }
     }
-    toast('Änderungen gespeichert.');
+    toast(spawned ? ('Gespeichert · Nächstes To-Do am ' + fmtDate(spawned.date) + ' angelegt.') : 'Änderungen gespeichert.');
   } else {
     t.items.push(Object.assign({
-      id: uid(), deleted:false,
+      id: uid(), deleted:false, comments:[], rsvp:{},
       log:[{t:Date.now(), by:who(), w:'Angelegt (' + TYPE_LABEL[tp] + ')'}]
     }, data));
     toast(TYPE_LABEL[tp] + ' angelegt.');
@@ -1250,6 +1573,16 @@ $('#list').onclick = ev => {
     return;
   }
   if (!canWriteTeam(t)) return;
+  if (act.dataset.act === 'rsvp' && item.type === 'event'){
+    const vote = act.dataset.vote;
+    const key = myRsvpKey();
+    item.rsvp = item.rsvp || {};
+    if (item.rsvp[key] === vote) delete item.rsvp[key];
+    else item.rsvp[key] = vote;
+    item.updated = Date.now();
+    save();
+    return;
+  }
   if (act.dataset.act === 'edit'){
     openEdit(item.id);
   } else if (act.dataset.act === 'toggle' && item.type === 'todo'){
@@ -1258,7 +1591,12 @@ $('#list').onclick = ev => {
     item.updated = Date.now();
     item.log = item.log || [];
     item.log.push({t:Date.now(), by:who(), w:'Status → ' + STAT_LABEL[item.status]});
+    let spawned = null;
+    if (item.status === 'done'){
+      spawned = spawnNextRecurringTodo(t, item);
+    }
     save();
+    if (spawned) toast('Wiederholung: Neues To-Do für ' + fmtDate(spawned.date) + ' angelegt.');
   }
 };
 
@@ -1266,6 +1604,7 @@ $('#tabs').onclick = ev => {
   const b = ev.target.closest('button[data-tab]'); if (!b) return;
   curTab = b.dataset.tab; render();
 };
+if ($('#b-mine')) $('#b-mine').onclick = () => { onlyMine = !onlyMine; render(); };
 $('#sortfilter').onchange = ev => { sortMode = ev.target.value; render(); };
 ['q-text','q-type','q-assignee'].forEach(id => {
   const el = $('#' + id);
