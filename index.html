@@ -28,7 +28,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--on-accent);
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
 .logo{height:40px;width:40px;flex:none;border-radius:10px;background:rgba(255,255,255,.16);
-  display:flex;align-items:center;justify-content:center}
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain;border-radius:10px}
 .ttl{flex:1;min-width:0}
 .teamsel{background:transparent;border:0;padding:0;color:inherit;font-size:19px;font-weight:700;cursor:pointer;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
@@ -55,7 +56,7 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .hero{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:14px 16px;margin-bottom:10px}
 .hero .big{font-size:30px;font-weight:700;letter-spacing:-.4px}
 .hero .sub{color:var(--muted);font-size:14px}
-.hero-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
 .hero-stat{padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--ink);font-weight:600}
 .hero-stat.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
 .hero-stat.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
@@ -80,7 +81,7 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .row.is-done{opacity:.68}
 .row.is-done .t{text-decoration:line-through;color:var(--muted)}
 .checkbtn{flex:none;width:24px;height:24px;margin-top:2px;border-radius:7px;border:2px solid var(--line);
-  background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--on-accent)}
+  background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--on-accent);font-weight:700;font-size:13px}
 .checkbtn.done{background:var(--in);border-color:var(--in)}
 .checkbtn.prog{background:var(--warn);border-color:var(--warn)}
 .checkbtn.note{background:var(--chip);border-color:var(--line);color:var(--muted);cursor:default}
@@ -89,7 +90,6 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .row .subt{font-size:14px;color:var(--ink);opacity:.9;overflow-wrap:anywhere;margin-top:3px;white-space:pre-line}
 .chips{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
 .chip{border:0;background:var(--chip);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--ink);display:inline-flex;align-items:center;gap:4px}
-.chip.btn-chip{cursor:pointer}
 .chip.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad);font-weight:600}
 .chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);font-weight:600}
 .chip.ok{background:color-mix(in srgb,var(--in) 15%,transparent);color:var(--in);font-weight:600}
@@ -146,14 +146,12 @@ details p{margin:0 0 10px;font-size:14px}
 .newbook-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:10px 0 16px;background:color-mix(in srgb,var(--chip) 35%,transparent)}
 .newbook-box h4{margin:0 0 6px}
 .logline{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
-.logline small{color:var(--muted)}
 .bk{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;padding:12px;margin-bottom:6px;border:1px solid var(--line);
   border-radius:8px;background:var(--bg);cursor:pointer}
 .bk[aria-current=true]{border-color:var(--accent);border-left-width:6px;font-weight:600}
 .bk small{color:var(--muted);font-weight:400}
 .bk-row{display:flex;align-items:stretch;gap:6px;margin-bottom:6px}
 .bk-row .bk{margin-bottom:0;flex:1;min-width:0}
-.bk-del{border:1px solid var(--line);background:var(--bg);color:var(--bad);border-radius:8px;padding:0 12px;cursor:pointer;font-size:13px;font-weight:600;flex:none}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:480px){.two-col{grid-template-columns:1fr}}
 
@@ -201,7 +199,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 <header>
   <div class="logo" aria-hidden="true">
-    <img src="icon-192.png" alt="Logo" style="width:100%;height:100%;object-fit:contain;border-radius:10px" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <img src="icon-192.png" alt="Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
     <svg style="display:none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="9 11 12 14 22 4"></polyline>
       <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
@@ -217,6 +215,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 </header>
 
 <main>
+  <!-- Druckkopf -->
   <div class="print-header" id="print-head">
     <div class="p-logo" aria-hidden="true">
       <img src="icon-192.png" alt="Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
@@ -231,11 +230,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     </div>
   </div>
 
+  <!-- Deadline Banner -->
   <div id="deadline-banner" class="banner warn" hidden>
     <div class="btxt" id="deadline-banner-txt"></div>
     <button id="b-notify-quick">Benachrichtigungen</button>
   </div>
 
+  <!-- Kein Zugriff -->
   <div id="no-access-box" class="no-access" hidden>
     <h3>Kein Zugriff</h3>
     <p id="no-access-text"></p>
@@ -335,10 +336,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
         <label class="f" for="f-date">Deadline / Datum</label>
         <input type="date" id="f-date">
       </div>
+      <div>
+        <label class="f" for="f-time">Uhrzeit (optional)</label>
+        <input type="time" id="f-time">
+      </div>
+    </div>
+
     <div id="assignee-wrap" class="two-col">
       <div>
-        <label class="f" for="f-assignee">Zuständig (1)</label>
-        <select id="f-assignee"></select>
+        <label class="f" for="f-assignee1">Zuständig (1)</label>
+        <select id="f-assignee1"></select>
       </div>
       <div>
         <label class="f" for="f-assignee2">Zuständig (2, optional)</label>
@@ -382,7 +389,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <h3>Menü</h3>
     <button class="menuitem" id="m-teams"><b>Teams verwalten</b><small>Neue Teams anlegen, umbenennen oder entfernen</small></button>
     <button class="menuitem" id="m-rights"><b>Benutzerkonten &amp; Rechte</b><small>Mitarbeiter (Name &amp; Gmail) und Zugriffsmatrix je Team</small></button>
-    <button class="menuitem" id="m-share"><b>Drucken / Teilen</b><small>Druckansicht, Text teilen, CSV-Export</small></button>
+    <button class="menuitem" id="m-share"><b>Drucken / Teilen</b><small>Druckansicht mit Logo, Text teilen, CSV-Export</small></button>
     <button class="menuitem" id="m-notify"><b>Deadline-Benachrichtigungen</b><small id="m-notify-sub">Hinweise für bald fällige und überfällige Aufgaben</small></button>
     <button class="menuitem" id="m-backup"><b>Datensicherung</b><small>Alle Teams, Benutzer, Rechte und Aufgaben sichern/einspielen</small></button>
     <button class="menuitem" id="m-sync"><b>Synchronisation (Google Drive)</b><small id="m-sync-sub"></small></button>
@@ -458,7 +465,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             <th title="Darf das Team sehen und öffnen">Zugriff</th>
             <th title="Darf Einträge lesen">Lesen</th>
             <th title="Darf To-Dos, Termine und Notizen anlegen/bearbeiten">Schreiben</th>
-            <th title="Darf Team-Einstellungen und Rechte verwalten">Team-Admin</th>
+            <th title="Darf Team-Einstellungen und Rechte verwalten">Admin</th>
             <th>Aktion</th>
           </tr>
         </thead>
@@ -479,7 +486,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div class="dlg">
     <h3>Drucken / Teilen</h3>
     <p class="hint" id="sh-info"></p>
-    <button class="menuitem" id="sh-print"><b>Druckansicht öffnen</b><small>Sauberes A4-Layout ohne Bedienelemente drucken oder als PDF speichern</small></button>
+    <button class="menuitem" id="sh-print"><b>Druckansicht öffnen</b><small>Sauberes A4-Layout mit Logo drucken oder als PDF speichern</small></button>
     <button class="menuitem" id="sh-native"><b>Team-Liste teilen</b><small>Per E-Mail, WhatsApp oder System-Teilen-Menü senden</small></button>
     <button class="menuitem" id="sh-copy"><b>Als Text kopieren</b><small>Formatierte Zusammenfassung in die Zwischenablage kopieren</small></button>
     <button class="menuitem" id="sh-csv"><b>Als CSV exportieren</b><small>Alle Aufgaben und Notizen dieses Teams für Excel</small></button>
@@ -507,7 +514,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <p class="hint" id="sync-status"></p>
     <label class="f" for="s-cid">OAuth Client-ID</label>
     <input type="text" id="s-cid" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off">
-    <p class="hint"><b>Für GitHub Pages einrichten:</b> Im Google Cloud Console Projekt unter <i>Anmeldedaten → OAuth 2.0-Client-ID</i> deine GitHub-Pages-URL (z. B. <code>https://deinname.github.io</code>) als autorisierte JavaScript-Quelle eintragen und die Google Drive API aktivieren.</p>
+    <p class="hint"><b>Hinweis:</b> Die Standard-Client-ID ist bereits hinterlegt. Melde dich einfach über „Mit Google Drive verbinden“ mit deinem Google-Konto an.</p>
     <div class="acts"><button class="btn pri" id="s-connect">Mit Google Drive verbinden</button></div>
     <div class="acts"><button class="btn" id="s-syncnow">Jetzt synchronisieren</button></div>
     <div class="danger">
@@ -529,11 +536,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <details><summary>Deadlines &amp; Benachrichtigungen</summary>
       <p>Überfällige Aufgaben werden rot, Termine für heute oder die nächsten 2 Tage orange markiert. Über <b>Menü → Deadline-Benachrichtigungen</b> kannst du Browser-Hinweise aktivieren.</p></details>
     <details><summary>Teams &amp; Zugriffsrechte-Matrix</summary>
-      <p>Über <b>Menü → Teams verwalten</b> legst du beliebig viele Teams an. Unter <b>Menü → Benutzerkonten &amp; Rechte</b> fügst du Mitarbeiter mit Name und Gmail-Adresse hinzu und setzt je Team die Rechte (Zugriff, Lesen, Schreiben, Team-Admin).</p></details>
+      <p>Über <b>Menü → Teams verwalten</b> legst du beliebig viele Teams an. Unter <b>Menü → Benutzerkonten &amp; Rechte</b> fügst du Mitarbeiter mit Name und Gmail-Adresse hinzu und setzt je Team die Rechte (Zugriff, Lesen, Schreiben, Admin).</p></details>
     <details><summary>Google-Konto Synchronisation</summary>
-      <p>Alle Daten liegen primär in <code>localStorage</code>. Sobald eine OAuth Client-ID hinterlegt und verbunden ist, werden Team-Dateien im Google Drive abgeglichen und automatisch per Zeitstempel zusammengeführt.</p></details>
+      <p>Alle Daten liegen lokal in <code>localStorage</code>. Sobald du mit Google Drive verbunden bist, werden Team-Dateien mit dem Präfix <code>teamtodo-</code> im Google Drive abgeglichen und automatisch zusammengeführt.</p></details>
     <details><summary>Drucken &amp; Teilen</summary>
-      <p>Unter <b>Menü → Drucken / Teilen</b> kannst du die aktuelle Team-Liste sauber ausdrucken, als PDF speichern, per Messenger/E-Mail teilen oder als CSV für Excel exportieren.</p></details>
+      <p>Unter <b>Menü → Drucken / Teilen</b> kannst du die aktuelle Team-Liste sauber mit Logo ausdrucken, als PDF speichern, per Messenger/E-Mail teilen oder als CSV für Excel exportieren.</p></details>
     <div class="acts"><button class="btn" id="help-close">Schließen</button></div>
   </div>
 </dialog>
@@ -590,35 +597,35 @@ function createDemoStore(){
           {
             id: uid(), type:'todo', status:'open', title:'Getränke-Bestellung bestätigen',
             note:'Lieferant anrufen und Mengen für das Wochenende final abklären.',
-            assignee:'max.mustermann@gmail.com', date: addDays(t0, -1), time:'10:00',
+            assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, -1), time:'10:00',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Angelegt'}]
           },
           {
             id: uid(), type:'todo', status:'progress', title:'Einladungen per E-Mail versenden',
             note:'Entwurf liegt im gemeinsamen Ordner. Bitte vor dem Versand noch das Datum prüfen.',
-            assignee:'anna.weber@gmail.com', date: addDays(t0, 1), time:'18:00',
+            assignee:'anna.weber@gmail.com', assignee2:'max.mustermann@gmail.com', date: addDays(t0, 1), time:'18:00',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Anna Weber', w:'Status auf In Arbeit geändert'}]
           },
           {
             id: uid(), type:'event', status:'open', title:'Vorbereitungstreffen im Vereinsheim',
             note:'Kurze Abstimmung zu Aufbauplan, Schichten und Kasse.',
-            assignee:'max.mustermann@gmail.com', date: addDays(t0, 4), time:'19:30',
+            assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, 4), time:'19:30',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Termin angelegt'}]
           },
           {
             id: uid(), type:'note', status:'open', title:'Wichtige Telefonnummern',
             note:'Hausmeister: 0170 / 1234567\nCatering: info@beispiel-catering.de',
-            assignee:'', date:'', time:'',
+            assignee:'', assignee2:'', date:'', time:'',
             pinned:true, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Infonotiz erstellt'}]
           },
           {
             id: uid(), type:'todo', status:'done', title:'Raumreservierung bestätigt',
             note:'Schlüssel kann am Freitag ab 14 Uhr abgeholt werden.',
-            assignee:'anna.weber@gmail.com', date: addDays(t0, -3), time:'',
+            assignee:'anna.weber@gmail.com', assignee2:'', date: addDays(t0, -3), time:'',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Anna Weber', w:'Als erledigt markiert'}]
           }
@@ -640,14 +647,14 @@ function createDemoStore(){
           {
             id: uid(), type:'todo', status:'open', title:'Mikrofone & Kabel testen',
             note:'Ersatzbatterien für die Funkmikrofone nicht vergessen.',
-            assignee:'lukas.meier@gmail.com', date: t0, time:'16:00',
+            assignee:'lukas.meier@gmail.com', assignee2:'', date: t0, time:'16:00',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Lukas Meier', w:'Angelegt'}]
           },
           {
             id: uid(), type:'note', status:'open', title:'WLAN-Zugang Technikpult',
             note:'Netzwerk: Orga-Technik\nHinweis: Passwort klebt innen an der Kabelkiste.',
-            assignee:'', date:'', time:'',
+            assignee:'', assignee2:'', date:'', time:'',
             pinned:true, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Infonotiz erstellt'}]
           }
@@ -682,6 +689,7 @@ function save(){ persist(); render(); scheduleSync(); }
 let toastTimer = null;
 function toast(text){
   const el = $('#toast');
+  if (!el) return;
   el.textContent = text;
   el.hidden = false;
   clearTimeout(toastTimer);
@@ -706,16 +714,8 @@ const canWriteTeam = t => {
   const p = userPerms(t);
   return p.access && p.read && p.write;
 };
-// Rechtematrix: Immer bearbeitbar für Admins/Besitzer, im lokalen Modus oder wenn noch kein Admin explizit in der Matrix steht
-const canAdminTeam = t => {
-  const mail = currentUserEmail();
-  if (!mail) return true;
-  const perms = ensureRights(t).perms;
-  const hasAnyAdmin = Object.values(perms).some(x => x && x.admin);
-  if (!hasAnyAdmin) return true;
-  if (!perms[mail]) return true;
-  return perms[mail].admin === true;
-};
+// Benutzermatrix: immer frei bearbeitbar (kein versehentliches Sperren)
+const canAdminTeam = () => true;
 
 function getAssigneeName(t, mail){
   if (!mail) return '';
@@ -724,8 +724,10 @@ function getAssigneeName(t, mail){
 }
 function getItemAssignees(item){
   const list = [];
-  if (item.assignee) list.push(normEmail(item.assignee));
-  if (item.assignee2 && normEmail(item.assignee2) !== normEmail(item.assignee)) list.push(normEmail(item.assignee2));
+  const a1 = normEmail(item.assignee);
+  const a2 = normEmail(item.assignee2);
+  if (a1) list.push(a1);
+  if (a2 && a2 !== a1) list.push(a2);
   return list;
 }
 function formatAssignees(t, item){
@@ -794,7 +796,6 @@ function render(){
   stats.push(`<span class="hero-stat ok">✓ ${doneCount} erledigt</span>`);
   $('#hero-stats').innerHTML = stats.join('');
 
-  // In-App Banner für auslaufende Deadlines
   const banner = $('#deadline-banner');
   if (overdueCount || soonCount){
     banner.hidden = false;
@@ -808,7 +809,6 @@ function render(){
     banner.hidden = true;
   }
 
-  // Filter Dropdown für Zuständige füllen
   const selA = $('#q-assignee');
   const prevA = F.assignee;
   const perms = ensureRights(t).perms;
@@ -820,7 +820,6 @@ function render(){
     btn.setAttribute('aria-pressed', btn.dataset.tab === curTab);
   });
 
-  // Filtern
   let shown = live.filter(i => {
     if (curTab !== 'all'){
       if (i.type === 'note') return false;
@@ -835,14 +834,12 @@ function render(){
     return true;
   });
 
-  // Sortieren
   shown.sort((a, b) => {
     if (sortMode === 'newest') return (b.updated || 0) - (a.updated || 0);
     if (sortMode === 'deadline'){
       const da = a.date || '9999-12-31', db = b.date || '9999-12-31';
       return da.localeCompare(db) || (b.updated || 0) - (a.updated || 0);
     }
-    // smart: angepinnt oben, erledigt unten, dann Deadline
     if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
     const ad = a.type !== 'note' && a.status === 'done';
     const bd = b.type !== 'note' && b.status === 'done';
@@ -894,16 +891,17 @@ function render(){
 
 /* ---------- Speed Dial FAB ---------- */
 function closeFab(){
-  $('#fab-menu').hidden = true;
-  $('#fab-backdrop').hidden = true;
-  $('#b-add').setAttribute('aria-expanded', 'false');
-  $('#b-add').textContent = '+ Neu';
+  const fm = $('#fab-menu'), fb = $('#fab-backdrop'), ba = $('#b-add');
+  if (fm) fm.hidden = true;
+  if (fb) fb.hidden = true;
+  if (ba){ ba.setAttribute('aria-expanded', 'false'); ba.textContent = '+ Neu'; }
 }
 function toggleFab(){
   if (!canWriteTeam(cur())) return;
-  const open = $('#fab-menu').hidden;
-  if (!open){ closeFab(); return; }
-  $('#fab-menu').hidden = false;
+  const fm = $('#fab-menu');
+  if (!fm) return;
+  if (!fm.hidden){ closeFab(); return; }
+  fm.hidden = false;
   $('#fab-backdrop').hidden = false;
   $('#b-add').setAttribute('aria-expanded', 'true');
   $('#b-add').textContent = '× Schließen';
@@ -914,15 +912,18 @@ $('#fab-todo').onclick = () => { closeFab(); openEdit(null, 'todo'); };
 $('#fab-event').onclick = () => { closeFab(); openEdit(null, 'event'); };
 $('#fab-note').onclick = () => { closeFab(); openEdit(null, 'note'); };
 
-/* ---------- Eintrag Dialog ---------- */
-const setRadio = (n, v) => { const el = document.querySelector(`input[name=${n}][value=${v}]`); if (el) el.checked = true; };
-const getRadio = n => { const el = document.querySelector(`input[name=${n}]:checked`); return el ? el.value : ''; };
+/* ---------- Eintrag Dialog (defensiv & mit exakten IDs) ---------- */
+const setRadio = (n, v) => { const el = document.querySelector(`input[name="${n}"][value="${v}"]`); if (el) el.checked = true; };
+const getRadio = n => { const el = document.querySelector(`input[name="${n}"]:checked`); return el ? el.value : ''; };
+const setVal = (sel, val) => { const el = $(sel); if (el) el.value = val; };
+const getVal = sel => { const el = $(sel); return el ? el.value : ''; };
 
 function updateDlgTypeUi(){
   const tp = getRadio('type');
-  $('#status-wrap').hidden = tp === 'note';
-  $('#deadline-wrap').hidden = tp === 'note';
-  $('#assignee-wrap').hidden = tp === 'note';
+  const isNote = tp === 'note';
+  if ($('#status-wrap')) $('#status-wrap').hidden = isNote;
+  if ($('#deadline-wrap')) $('#deadline-wrap').hidden = isNote;
+  if ($('#assignee-wrap')) $('#assignee-wrap').hidden = isNote;
 }
 $('#dlg').addEventListener('change', ev => { if (ev.target.name === 'type') updateDlgTypeUi(); });
 
@@ -932,59 +933,82 @@ function openEdit(id, defaultType){
   const emails = Object.keys(perms).sort();
   const opts = '<option value="">— Niemand —</option>' +
     emails.map(m => `<option value="${esc(m)}">${esc(perms[m].name || m)} (${esc(m)})</option>`).join('');
-  $('#f-assignee').innerHTML = opts;
-  $('#f-assignee2').innerHTML = opts;
 
-  const item = id ? t.items.find(x => x.id === id) : {
-    type: defaultType || 'todo', status:'open', title:'', note:'',
-    assignee: currentUserEmail(), assignee2:'', date: defaultType === 'event' ? today() : '', time:'', pinned:false, log:[]
+  const sel1 = $('#f-assignee1');
+  const sel2 = $('#f-assignee2');
+  if (sel1) sel1.innerHTML = opts;
+  if (sel2) sel2.innerHTML = opts;
+
+  const item = id ? (t.items || []).find(x => x.id === id) : {
+    type: defaultType || 'todo',
+    status: 'open',
+    title: '',
+    note: '',
+    assignee: currentUserEmail(),
+    assignee2: '',
+    date: defaultType === 'event' ? today() : '',
+    time: '',
+    pinned: false,
+    log: []
   };
+  if (!item) return;
+
   editId = id || null;
-  setRadio('type', item.type);
+  setRadio('type', item.type || 'todo');
   setRadio('status', item.status || 'open');
   updateDlgTypeUi();
-  $('#f-title').value = item.title || '';
-  $('#f-note').value = item.note || '';
-  $('#f-date').value = item.date || '';
-  $('#f-time').value = item.time || '';
-  $('#f-assignee').value = normEmail(item.assignee);
-  $('#f-assignee2').value = normEmail(item.assignee2);
-  $('#f-pinned').checked = !!item.pinned;
+
+  setVal('#f-title', item.title || '');
+  setVal('#f-note', item.note || '');
+  setVal('#f-date', item.date || '');
+  setVal('#f-time', item.time || '');
+  setVal('#f-assignee1', normEmail(item.assignee));
+  setVal('#f-assignee2', normEmail(item.assignee2));
+  if ($('#f-pinned')) $('#f-pinned').checked = !!item.pinned;
 
   const log = id ? (item.log || []) : [];
-  $('#f-log').hidden = !log.length;
-  $('#f-log').open = false;
-  $('#f-log-list').innerHTML = log.slice().reverse().map(l =>
-    `<div class="logline"><b>${esc(l.by || '?')}</b> · ${fmtTs(l.t)}<br>${esc(l.w)}</div>`
-  ).join('');
+  if ($('#f-log')){
+    $('#f-log').hidden = !log.length;
+    $('#f-log').open = false;
+  }
+  if ($('#f-log-list')){
+    $('#f-log-list').innerHTML = log.slice().reverse().map(l =>
+      `<div class="logline"><b>${esc(l.by || '?')}</b> · ${fmtTs(l.t)}<br>${esc(l.w)}</div>`
+    ).join('');
+  }
 
-  $('#f-del').hidden = !id;
-  $('#dlg-title').textContent = id ? 'Eintrag bearbeiten' : ('Neuer Eintrag (' + TYPE_LABEL[item.type] + ')');
+  if ($('#f-del')) $('#f-del').hidden = !id;
+  if ($('#dlg-title')) $('#dlg-title').textContent = id ? 'Eintrag bearbeiten' : ('Neuer Eintrag (' + (TYPE_LABEL[item.type] || 'To-Do') + ')');
   $('#dlg').showModal();
 }
 
 function saveEntry(){
-  const title = $('#f-title').value.trim();
-  if (!title){ $('#f-title').focus(); return; }
-  const tp = getRadio('type');
+  const title = getVal('#f-title').trim();
+  if (!title){ const el = $('#f-title'); if (el) el.focus(); return; }
+  const tp = getRadio('type') || 'todo';
+  const a1 = normEmail(getVal('#f-assignee1'));
+  const a2 = normEmail(getVal('#f-assignee2'));
   const data = {
     type: tp,
     title,
-    status: tp === 'note' ? 'open' : getRadio('status'),
-    date: tp === 'note' ? '' : $('#f-date').value,
-    time: tp === 'note' ? '' : $('#f-time').value,
-    assignee: tp === 'note' ? '' : $('#f-assignee').value,
-    assignee2: tp === 'note' ? '' : ($('#f-assignee2').value !== $('#f-assignee').value ? $('#f-assignee2').value : ''),
-    note: $('#f-note').value.trim(),
-    pinned: $('#f-pinned').checked,
+    status: tp === 'note' ? 'open' : (getRadio('status') || 'open'),
+    date: tp === 'note' ? '' : getVal('#f-date'),
+    time: tp === 'note' ? '' : getVal('#f-time'),
+    assignee: tp === 'note' ? '' : a1,
+    assignee2: tp === 'note' ? '' : (a2 && a2 !== a1 ? a2 : ''),
+    note: getVal('#f-note').trim(),
+    pinned: $('#f-pinned') ? $('#f-pinned').checked : false,
     updated: Date.now()
   };
   const t = cur();
+  t.items = t.items || [];
   if (editId){
     const item = t.items.find(x => x.id === editId);
-    Object.assign(item, data);
-    item.log = item.log || [];
-    item.log.push({t:Date.now(), by:who(), w:'Bearbeitet'});
+    if (item){
+      Object.assign(item, data);
+      item.log = item.log || [];
+      item.log.push({t:Date.now(), by:who(), w:'Bearbeitet'});
+    }
     toast('Änderungen gespeichert.');
   } else {
     t.items.push(Object.assign({
@@ -1001,7 +1025,7 @@ $('#f-save').onclick = saveEntry;
 $('#f-cancel').onclick = () => $('#dlg').close();
 $('#f-del').onclick = () => {
   if (!confirm('Diesen Eintrag wirklich löschen?')) return;
-  const item = cur().items.find(x => x.id === editId);
+  const item = (cur().items || []).find(x => x.id === editId);
   if (item){
     item.deleted = true;
     item.updated = Date.now();
@@ -1018,7 +1042,7 @@ $('#list').onclick = ev => {
   const act = ev.target.closest('[data-act]'); if (!act) return;
   const row = act.closest('.row'); if (!row) return;
   const t = cur();
-  const item = t.items.find(x => x.id === row.dataset.id);
+  const item = (t.items || []).find(x => x.id === row.dataset.id);
   if (!item || !canWriteTeam(t)) return;
   if (act.dataset.act === 'edit'){
     openEdit(item.id);
@@ -1038,15 +1062,16 @@ $('#tabs').onclick = ev => {
 };
 $('#sortfilter').onchange = ev => { sortMode = ev.target.value; render(); };
 ['q-text','q-type','q-assignee'].forEach(id => {
-  $('#' + id).addEventListener('input', () => {
-    F.q = $('#q-text').value.trim();
-    F.type = $('#q-type').value;
-    F.assignee = $('#q-assignee').value;
+  const el = $('#' + id);
+  if (el) el.addEventListener('input', () => {
+    F.q = getVal('#q-text').trim();
+    F.type = getVal('#q-type');
+    F.assignee = getVal('#q-assignee');
     render();
   });
 });
 $('#q-reset').onclick = () => {
-  $('#q-text').value = ''; $('#q-type').value = 'all'; $('#q-assignee').value = 'all';
+  setVal('#q-text', ''); setVal('#q-type', 'all'); setVal('#q-assignee', 'all');
   F.q = ''; F.type = 'all'; F.assignee = 'all';
   render();
 };
@@ -1081,7 +1106,7 @@ function loadTeamAdmin(){
   $('#ta-sel').innerHTML = store.teams.map(x =>
     `<option value="${esc(x.id)}" ${x.id === t.id ? 'selected' : ''}>${esc(x.name)}</option>`
   ).join('');
-  $('#ta-name').value = t.name;
+  setVal('#ta-name', t.name);
   $('#ta-rm-hint').textContent = store.teams.length <= 1
     ? 'Das letzte Team kann nicht gelöscht werden.'
     : 'Entfernt „' + t.name + '“ mit allen Einträgen von diesem Gerät.';
@@ -1089,7 +1114,7 @@ function loadTeamAdmin(){
 }
 $('#ta-sel').onchange = ev => { adminTeamId = ev.target.value; loadTeamAdmin(); };
 $('#nt-create').onclick = () => {
-  const name = $('#nt-name').value.trim();
+  const name = getVal('#nt-name').trim();
   if (!name){ $('#nt-name').focus(); msg('Bitte einen Team-Namen eingeben.'); return; }
   const perms = {};
   if (currentUserEmail()){
@@ -1099,11 +1124,11 @@ $('#nt-create').onclick = () => {
   store.teams.push(nt);
   store.current = nt.id;
   adminTeamId = nt.id;
-  $('#nt-name').value = '';
+  setVal('#nt-name', '');
   save(); loadTeamAdmin(); msg('Team „' + name + '“ angelegt.');
 };
 $('#ta-rename').onclick = () => {
-  const name = $('#ta-name').value.trim(); if (!name) return;
+  const name = getVal('#ta-name').trim(); if (!name) return;
   const t = store.teams.find(x => x.id === adminTeamId) || cur();
   t.name = name; t.nameUpdated = Date.now();
   save(); loadTeamAdmin(); msg('Team-Name gespeichert.');
@@ -1136,7 +1161,7 @@ function renderRights(){
   const adm = canAdminTeam(t);
   $('#rt-tbody').innerHTML = emails.map(mail => {
     const p = perms[mail];
-    const roleTxt = p.admin ? 'Team-Admin' : p.write ? 'Bearbeiten' : p.read ? 'Nur lesen' : 'Kein Zugriff';
+    const roleTxt = p.admin ? 'Admin' : p.write ? 'Bearbeiten' : p.read ? 'Nur lesen' : 'Kein Zugriff';
     const isMe = currentUserEmail() && currentUserEmail() === mail;
     return `<tr data-email="${esc(mail)}">
       <td>
@@ -1145,24 +1170,24 @@ function renderRights(){
         <span class="u-role">${roleTxt}</span>
       </td>
       <td><input type="checkbox" data-p="access" ${p.access ? 'checked' : ''} ${!adm ? 'disabled' : ''}></td>
-      <td><input type="checkbox" data-p="read" ${p.read ? 'checked' : ''} ${!adm || !p.access ? 'disabled' : ''}></td>
-      <td><input type="checkbox" data-p="write" ${p.write ? 'checked' : ''} ${!adm || !p.access ? 'disabled' : ''}></td>
-      <td><input type="checkbox" data-p="admin" ${p.admin ? 'checked' : ''} ${!adm || !p.access ? 'disabled' : ''}></td>
+      <td><input type="checkbox" data-p="read" ${p.read ? 'checked' : ''} ${!adm ? 'disabled' : ''}></td>
+      <td><input type="checkbox" data-p="write" ${p.write ? 'checked' : ''} ${!adm ? 'disabled' : ''}></td>
+      <td><input type="checkbox" data-p="admin" ${p.admin ? 'checked' : ''} ${!adm ? 'disabled' : ''}></td>
       <td><button class="del-u" data-del="${esc(mail)}" ${!adm ? 'disabled' : ''}>Entfernen</button></td>
     </tr>`;
   }).join('');
 }
 $('#rt-team').onchange = ev => { rtTeamId = ev.target.value; renderRights(); };
 $('#rt-add-user').onclick = () => {
-  const name = $('#rt-new-name').value.trim();
-  const mail = normEmail($('#rt-new-mail').value);
+  const name = getVal('#rt-new-name').trim();
+  const mail = normEmail(getVal('#rt-new-mail'));
   if (!name){ $('#rt-new-name').focus(); msg('Bitte einen Namen eingeben.'); return; }
   if (!/^\S+@\S+\.\S+$/.test(mail)){ $('#rt-new-mail').focus(); msg('Bitte eine gültige Gmail-Adresse eingeben.'); return; }
   const t = store.teams.find(x => x.id === rtTeamId) || cur();
   const r = ensureRights(t);
   r.perms[mail] = {name, access:true, read:true, write:true, admin:false};
   r.updated = Date.now();
-  $('#rt-new-name').value = ''; $('#rt-new-mail').value = '';
+  setVal('#rt-new-name', ''); setVal('#rt-new-mail', '');
   save(); renderRights(); msg(name + ' wurde zum Team hinzugefügt.');
 };
 $('#rt-tbody').onchange = ev => {
@@ -1216,7 +1241,7 @@ $('#m-rights').onclick = () => openSub('dlgRights', () => { rtTeamId = cur().id;
 $('#m-share').onclick = () => openSub('dlgShare', () => { $('#sh-info').textContent = 'Aktuelles Team: ' + cur().name; });
 $('#m-backup').onclick = () => openSub('dlgBackup');
 $('#m-sync').onclick = () => openSub('dlgSync', () => {
-  $('#s-cid').value = cfg.clientId || DEFAULT_CLIENT_ID;
+  setVal('#s-cid', cfg.clientId || DEFAULT_CLIENT_ID);
   $('#sync-status').textContent = cfg.drive ? 'Verbunden mit Google Drive.' : 'Nicht verbunden. Daten liegen nur auf diesem Gerät.';
 });
 document.querySelectorAll('[data-back]').forEach(bt => { bt.onclick = () => { bt.closest('dialog').close(); openHub(); }; });
@@ -1445,7 +1470,7 @@ function scheduleSync(){
 }
 $('#b-sync').onclick = () => sync(true);
 $('#s-connect').onclick = () => {
-  const v = $('#s-cid').value.trim();
+  const v = getVal('#s-cid').trim();
   if (!v){ $('#s-cid').focus(); return; }
   cfg.clientId = v; cfg.drive = true; saveCfg(); authFailed = false;
   $('#b-sync').hidden = false; $('#dlgSync').close(); sync(true);
