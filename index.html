@@ -170,6 +170,8 @@ details p{margin:0 0 10px;font-size:14px}
 .u-name{font-weight:600;color:var(--ink)}
 .u-mail{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .u-role{display:inline-block;margin-top:3px;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--chip);color:var(--ink)}
+.u-sync{font-size:11px;color:var(--in);margin-top:3px;font-weight:500}
+.u-sync.err{color:var(--bad)}
 .del-u{border:1px solid var(--line);background:var(--surface);color:var(--bad);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px}
 .no-access{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:10px;padding:22px 16px;text-align:center;margin:18px 0}
 label.btn{display:flex;align-items:center;justify-content:center}
@@ -429,7 +431,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <dialog id="dlgRights">
   <div class="dlg">
     <h3>Benutzerkonten &amp; Rechte</h3>
-    <p class="hint">Lege Mitarbeiter mit Namen und Gmail-Adresse an und steuere die Zugriffsrechte je Team in der Matrix. Alle Änderungen werden per E-Mail-Adresse verknüpft und über Google Drive synchronisiert.</p>
+    <p class="hint">Lege Mitarbeiter mit Namen und Gmail-Adresse an und steuere die Zugriffsrechte je Team in der Matrix. Wenn du mit Google Drive verbunden bist, werden die Lese-/Schreibrechte automatisch in Google Drive gesetzt.</p>
 
     <div class="rights-top">
       <div>
@@ -455,6 +457,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
         </div>
       </div>
       <div class="acts"><button class="btn pri" id="rt-add-user">Hinzufügen</button></div>
+    </div>
+
+    <div class="acts" style="margin:6px 0 8px">
+      <button class="btn" id="rt-sync-perms" type="button">Drive-Freigaben jetzt abgleichen</button>
     </div>
 
     <div class="matrix-wrap">
@@ -536,7 +542,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <details><summary>Deadlines &amp; Benachrichtigungen</summary>
       <p>Überfällige Aufgaben werden rot, Termine für heute oder die nächsten 2 Tage orange markiert. Über <b>Menü → Deadline-Benachrichtigungen</b> kannst du Browser-Hinweise aktivieren.</p></details>
     <details><summary>Teams &amp; Zugriffsrechte-Matrix</summary>
-      <p>Über <b>Menü → Teams verwalten</b> legst du beliebig viele Teams an. Unter <b>Menü → Benutzerkonten &amp; Rechte</b> fügst du Mitarbeiter mit Name und Gmail-Adresse hinzu und setzt je Team die Rechte (Zugriff, Lesen, Schreiben, Admin).</p></details>
+      <p>Über <b>Menü → Teams verwalten</b> legst du beliebig viele Teams an. Unter <b>Menü → Benutzerkonten &amp; Rechte</b> fügst du Mitarbeiter mit Name und Gmail-Adresse hinzu und setzt je Team die Rechte (Zugriff, Lesen, Schreiben, Admin). Die Google-Drive-Freigaben werden dabei automatisch gesetzt.</p></details>
     <details><summary>Google-Konto Synchronisation</summary>
       <p>Alle Daten liegen lokal in <code>localStorage</code>. Sobald du mit Google Drive verbunden bist, werden Team-Dateien mit dem Präfix <code>teamtodo-</code> im Google Drive abgeglichen und automatisch zusammengeführt.</p></details>
     <details><summary>Drucken &amp; Teilen</summary>
@@ -1168,6 +1174,7 @@ function renderRights(){
         <div class="u-name">${esc(p.name || mail)}${isMe ? ' <small style="color:var(--accent)">(Du)</small>' : ''}</div>
         <div class="u-mail">${esc(mail)}</div>
         <span class="u-role">${roleTxt}</span>
+        ${p._syncStatus ? `<div class="u-sync ${p._syncErr ? 'err' : ''}">${esc(p._syncStatus)}</div>` : ''}
       </td>
       <td><input type="checkbox" data-p="access" ${p.access ? 'checked' : ''} ${!adm ? 'disabled' : ''}></td>
       <td><input type="checkbox" data-p="read" ${p.read ? 'checked' : ''} ${!adm ? 'disabled' : ''}></td>
@@ -1178,19 +1185,80 @@ function renderRights(){
   }).join('');
 }
 $('#rt-team').onchange = ev => { rtTeamId = ev.target.value; renderRights(); };
-$('#rt-add-user').onclick = () => {
+
+/* ---------- Automatische Google-Drive-Freigabe ---------- */
+async function syncDrivePermissionForUser(t, email, perm, interactive){
+  if (!cfg.drive) return { ok:false, msg:'Nicht mit Drive verbunden (nur lokal)' };
+  const mail = normEmail(email);
+  if (!mail) return { ok:false, msg:'Ungültige E-Mail' };
+  try {
+    const H = { Authorization: 'Bearer ' + await getToken(interactive) };
+    if (!t.fileId){
+      const slug = t.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'team';
+      const json = JSON.stringify({id:t.id, name:t.name, nameUpdated:t.nameUpdated, rights:t.rights, items:t.items});
+      t.fileId = await driveCreate(H, {name:PREFIX + slug + '-' + t.id + '.json', mimeType:'application/json'}, json);
+      persist();
+    }
+    const hasAccess = perm && perm.access && perm.read;
+    const role = hasAccess ? (perm.write || perm.admin ? 'writer' : 'reader') : null;
+
+    const pr = await fetch(`${API}/files/${t.fileId}/permissions?fields=permissions(id,emailAddress,role)`, { headers:H });
+    if (!pr.ok) return { ok:false, msg:'Drive-Rechte nicht lesbar (' + pr.status + ')' };
+    const existing = ((await pr.json()).permissions || []).find(x => normEmail(x.emailAddress) === mail);
+
+    if (existing && existing.role === 'owner') return { ok:true, msg:'Besitzer (Drive)' };
+
+    if (!role){
+      if (existing){
+        const dr = await fetch(`${API}/files/${t.fileId}/permissions/${existing.id}`, { method:'DELETE', headers:H });
+        return dr.ok ? { ok:true, msg:'Drive-Freigabe entzogen' } : { ok:false, msg:'Entziehen fehlgeschlagen (' + dr.status + ')' };
+      }
+      return { ok:true, msg:'Kein Drive-Zugriff' };
+    }
+
+    if (existing){
+      if (existing.role === role) return { ok:true, msg:'In Drive: ' + (role === 'writer' ? 'Bearbeiten' : 'Lesen') };
+      const ur = await fetch(`${API}/files/${t.fileId}/permissions/${existing.id}`,
+        { method:'PATCH', headers:{ ...H, 'Content-Type':'application/json' }, body:JSON.stringify({ role }) });
+      return ur.ok ? { ok:true, msg:'Drive aktualisiert: ' + (role === 'writer' ? 'Bearbeiten' : 'Lesen') }
+                   : { ok:false, msg:'Drive-Update fehlgeschlagen (' + ur.status + ')' };
+    } else {
+      const cr = await fetch(`${API}/files/${t.fileId}/permissions?sendNotificationEmail=true`,
+        { method:'POST', headers:{ ...H, 'Content-Type':'application/json' }, body:JSON.stringify({ role, type:'user', emailAddress:mail }) });
+      return cr.ok ? { ok:true, msg:'In Drive freigegeben (' + (role === 'writer' ? 'Bearbeiten' : 'Lesen') + ')' }
+                   : { ok:false, msg:'Freigabe fehlgeschlagen (' + cr.status + ')' };
+    }
+  } catch(e){
+    return { ok:false, msg:'Drive-Fehler: ' + e.message };
+  }
+}
+
+$('#rt-add-user').onclick = async () => {
   const name = getVal('#rt-new-name').trim();
   const mail = normEmail(getVal('#rt-new-mail'));
   if (!name){ $('#rt-new-name').focus(); msg('Bitte einen Namen eingeben.'); return; }
   if (!/^\S+@\S+\.\S+$/.test(mail)){ $('#rt-new-mail').focus(); msg('Bitte eine gültige Gmail-Adresse eingeben.'); return; }
   const t = store.teams.find(x => x.id === rtTeamId) || cur();
   const r = ensureRights(t);
-  r.perms[mail] = {name, access:true, read:true, write:true, admin:false};
+  r.perms[mail] = {name, access:true, read:true, write:true, admin:false, _syncStatus:'Freigabe läuft …', _syncErr:false};
   r.updated = Date.now();
   setVal('#rt-new-name', ''); setVal('#rt-new-mail', '');
-  save(); renderRights(); msg(name + ' wurde zum Team hinzugefügt.');
+  save(); renderRights();
+  if (cfg.drive){
+    msg('Setze Google-Drive-Freigabe für ' + mail + ' …');
+    const res = await syncDrivePermissionForUser(t, mail, r.perms[mail], true);
+    r.perms[mail]._syncStatus = res.msg;
+    r.perms[mail]._syncErr = !res.ok;
+    save(); renderRights();
+    msg(res.ok ? name + ' wurde hinzugefügt und in Drive freigegeben.' : name + ' eingetragen, aber: ' + res.msg);
+  } else {
+    r.perms[mail]._syncStatus = 'Nur lokal (nicht mit Drive verbunden)';
+    save(); renderRights();
+    msg(name + ' wurde zum Team hinzugefügt.');
+  }
 };
-$('#rt-tbody').onchange = ev => {
+
+$('#rt-tbody').onchange = async ev => {
   const cb = ev.target.closest('input[data-p]'); if (!cb) return;
   const mail = normEmail(cb.closest('tr').dataset.email);
   const perm = cb.dataset.p;
@@ -1204,16 +1272,50 @@ $('#rt-tbody').onchange = ev => {
   if (perm === 'read' && !cb.checked){ p.write = false; p.admin = false; }
   r.updated = Date.now();
   save(); renderRights();
+  if (cfg.drive){
+    msg('Aktualisiere Drive-Freigabe für ' + mail + ' …');
+    const res = await syncDrivePermissionForUser(t, mail, p, true);
+    p._syncStatus = res.msg;
+    p._syncErr = !res.ok;
+    save(); renderRights();
+    msg(res.msg);
+  }
 };
-$('#rt-tbody').onclick = ev => {
+
+$('#rt-tbody').onclick = async ev => {
   const bt = ev.target.closest('button[data-del]'); if (!bt) return;
   const mail = normEmail(bt.dataset.del);
   const t = store.teams.find(x => x.id === rtTeamId) || cur();
-  if (!confirm('Mitarbeiter ' + mail + ' aus „' + t.name + '“ entfernen?')) return;
+  if (!confirm('Mitarbeiter ' + mail + ' aus „' + t.name + '“ entfernen' + (cfg.drive ? ' und Drive-Freigabe entziehen?' : '?'))) return;
+  if (cfg.drive && t.fileId){
+    await syncDrivePermissionForUser(t, mail, null, true);
+  }
   delete ensureRights(t).perms[mail];
   t.rights.updated = Date.now();
   save(); renderRights(); msg('Mitarbeiter entfernt.');
 };
+
+const btnSyncPerms = $('#rt-sync-perms');
+if (btnSyncPerms){
+  btnSyncPerms.onclick = async () => {
+    if (!cfg.drive){ msg('Bitte zuerst mit Google Drive verbinden.'); return; }
+    const t = store.teams.find(x => x.id === rtTeamId) || cur();
+    const r = ensureRights(t);
+    const emails = Object.keys(r.perms);
+    if (!emails.length){ msg('Keine Benutzer zum Abgleichen.'); return; }
+    msg('Gleiche alle Drive-Freigaben für „' + t.name + '“ ab …');
+    let okCount = 0;
+    for (const mail of emails){
+      const res = await syncDrivePermissionForUser(t, mail, r.perms[mail], true);
+      r.perms[mail]._syncStatus = res.msg;
+      r.perms[mail]._syncErr = !res.ok;
+      if (res.ok) okCount++;
+    }
+    save(); renderRights();
+    msg(`Fertig: ${okCount} von ${emails.length} Freigaben in Google Drive abgeglichen.`);
+  };
+}
+
 $('#rt-close').onclick = () => $('#dlgRights').close();
 $('#na-teams').onclick = () => $('#b-teams').click();
 $('#na-rights').onclick = () => { rtTeamId = cur().id; renderRights(); $('#dlgRights').showModal(); };
@@ -1457,6 +1559,7 @@ async function sync(interactive){
       }
     }
     persist(); render();
+    if ($('#dlgRights').open) renderRights();
     setState('Synchronisiert um ' + new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}));
   } catch(e){
     if (!interactive) authFailed = true;
