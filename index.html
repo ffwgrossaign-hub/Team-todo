@@ -48,8 +48,8 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .banner button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer}
 
 /* Tabs */
-.tabs{display:flex;gap:6px;margin:14px 0 10px}
-.tabs button{flex:1;padding:9px 4px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;font-size:14px}
+.tabs{display:flex;gap:5px;margin:14px 0 10px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:1;padding:9px 6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap}
 .tabs button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
 
 /* Hero Card */
@@ -61,6 +61,8 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .hero-stat.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
 .hero-stat.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .hero-stat.ok{background:color-mix(in srgb,var(--in) 15%,transparent);color:var(--in)}
+.hero-next{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px}
+.hero-next b{color:var(--accent)}
 
 /* Such- und Filterleiste */
 .srch{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:10px}
@@ -80,11 +82,19 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .row.is-pinned{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
 .row.is-done{opacity:.68}
 .row.is-done .t{text-decoration:line-through;color:var(--muted)}
+.row.is-past{opacity:.68}
 .checkbtn{flex:none;width:24px;height:24px;margin-top:2px;border-radius:7px;border:2px solid var(--line);
   background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--on-accent);font-weight:700;font-size:13px}
 .checkbtn.done{background:var(--in);border-color:var(--in)}
 .checkbtn.prog{background:var(--warn);border-color:var(--warn)}
 .checkbtn.note{background:var(--chip);border-color:var(--line);color:var(--muted);cursor:default}
+
+/* Kalenderblatt-Icon für Termine */
+.cal-badge{flex:none;width:44px;border:1px solid var(--line);border-radius:8px;overflow:hidden;text-align:center;background:var(--bg);line-height:1.1;margin-top:1px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.cal-badge .m{background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;padding:3px 2px;letter-spacing:.4px;text-transform:uppercase}
+.cal-badge .d{font-size:17px;font-weight:800;padding:4px 2px;color:var(--ink);font-variant-numeric:tabular-nums}
+.row.is-past .cal-badge .m{background:var(--muted)}
+
 .row .l{flex:1;min-width:0}
 .row .t{font-weight:600;overflow-wrap:anywhere}
 .row .subt{font-size:14px;color:var(--ink);opacity:.9;overflow-wrap:anywhere;margin-top:3px;white-space:pre-line}
@@ -95,8 +105,12 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .chip.ok{background:color-mix(in srgb,var(--in) 15%,transparent);color:var(--in);font-weight:600}
 .chip.open{background:transparent;border:1px dashed var(--warn);color:var(--warn)}
 .chip.pin{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
-.r{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
-.editbtn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.chip.ev{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-weight:600}
+.chip.past{background:var(--chip);color:var(--muted);font-weight:500}
+.r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.editbtn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.icsbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.icsbtn:hover{background:var(--chip)}
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
 
 /* Toast Nachricht */
@@ -153,7 +167,8 @@ details p{margin:0 0 10px;font-size:14px}
 .bk-row{display:flex;align-items:stretch;gap:6px;margin-bottom:6px}
 .bk-row .bk{margin-bottom:0;flex:1;min-width:0}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (max-width:480px){.two-col{grid-template-columns:1fr}}
+.three-col{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+@media (max-width:480px){.two-col,.three-col{grid-template-columns:1fr}}
 
 /* Rechtematrix Styling */
 .rights-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;align-items:end}
@@ -183,7 +198,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .print-header{display:none}
 @media print{
   body{background:#fff!important;color:#000!important;padding:0!important;font-size:11pt}
-  header,.tabs,.srch,.filter,.fab-wrap,#fab-backdrop,.editbtn,.checkbtn,.banner,.toast,dialog{display:none!important}
+  header,.tabs,.srch,.filter,.fab-wrap,#fab-backdrop,.editbtn,.icsbtn,.checkbtn,.banner,.toast,dialog{display:none!important}
   main{max-width:100%!important;padding:0!important}
   .print-header{display:flex!important;align-items:center;gap:14px;border-bottom:2px solid #b3121a;padding-bottom:10px;margin-bottom:14px}
   .print-header .p-logo{width:54px;height:54px;flex:none;border-radius:10px;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
@@ -194,6 +209,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   .list{border:1px solid #ccc}
   .row{break-inside:avoid;border-bottom:1px solid #ddd}
   .chip{border:1px solid #ccc;background:#f5f5f5!important;color:#000!important}
+  .cal-badge{border:1px solid #999}
+  .cal-badge .m{background:#b3121a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -253,6 +270,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <button data-tab="all" aria-pressed="true">Alle</button>
       <button data-tab="open" aria-pressed="false">Offen</button>
       <button data-tab="progress" aria-pressed="false">In Arbeit</button>
+      <button data-tab="events" aria-pressed="false">Termine</button>
       <button data-tab="done" aria-pressed="false">Erledigt</button>
     </div>
 
@@ -260,24 +278,25 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <div class="sub" id="hero-label">Aktuelles Team</div>
       <div class="big num" id="hero-val">0 offen</div>
       <div class="hero-stats" id="hero-stats"></div>
+      <div class="hero-next" id="hero-next" hidden></div>
     </div>
 
     <details class="srch" id="srch">
       <summary>Suchen und filtern<span id="srch-n"></span></summary>
-      <label for="q-text">Suchbegriff (Titel, Notiz, Zuständig)</label>
-      <input type="search" id="q-text" autocomplete="off" placeholder="z. B. Einkauf, Einladung, Max">
+      <label for="q-text">Suchbegriff (Titel, Notiz, Ort, Zuständig)</label>
+      <input type="search" id="q-text" autocomplete="off" placeholder="z. B. Einkauf, Vereinsheim, Max">
       <div class="two">
         <div>
           <label for="q-type">Typ</label>
           <select id="q-type">
             <option value="all">Alle Typen</option>
             <option value="todo">To-Do</option>
-            <option value="event">Termin / Deadline</option>
+            <option value="event">Termin</option>
             <option value="note">Infonotiz</option>
           </select>
         </div>
         <div>
-          <label for="q-assignee">Zuständig</label>
+          <label for="q-assignee">Zuständig / Organisator</label>
           <select id="q-assignee">
             <option value="all">Alle Personen</option>
           </select>
@@ -289,8 +308,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="filter">
       <span id="count"></span>
       <select id="sortfilter" aria-label="Sortierung">
-        <option value="smart">Angepinnt &amp; Deadline</option>
-        <option value="deadline">Nach Deadline</option>
+        <option value="smart">Angepinnt &amp; Datum</option>
+        <option value="deadline">Nach Datum</option>
         <option value="newest">Neueste zuerst</option>
       </select>
     </div>
@@ -304,7 +323,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <div class="fab-wrap" id="fab-wrap">
   <div id="fab-menu" hidden>
     <button class="fab-item" id="fab-note">+ Infonotiz</button>
-    <button class="fab-item" id="fab-event">+ Termin / Deadline</button>
+    <button class="fab-item" id="fab-event">+ Termin</button>
     <button class="fab-item" id="fab-todo">+ To-Do</button>
   </div>
   <button class="fab" id="b-add" aria-expanded="false" aria-controls="fab-menu">+ Neu</button>
@@ -335,22 +354,31 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
     <div id="deadline-wrap" class="two-col">
       <div>
-        <label class="f" for="f-date">Deadline / Datum</label>
+        <label class="f" for="f-date" id="l-date">Deadline</label>
         <input type="date" id="f-date">
       </div>
       <div>
-        <label class="f" for="f-time">Uhrzeit (optional)</label>
+        <label class="f" for="f-time" id="l-time">Uhrzeit (optional)</label>
         <input type="time" id="f-time">
       </div>
+      <div id="endtime-wrap" hidden>
+        <label class="f" for="f-endtime">Endzeit (optional)</label>
+        <input type="time" id="f-endtime">
+      </div>
+    </div>
+
+    <div id="location-wrap" hidden>
+      <label class="f" for="f-location">Ort (optional)</label>
+      <input type="text" id="f-location" placeholder="z. B. Vereinsheim, Online" autocomplete="off">
     </div>
 
     <div id="assignee-wrap" class="two-col">
       <div>
-        <label class="f" for="f-assignee1">Zuständig (1)</label>
+        <label class="f" for="f-assignee1" id="l-assignee1">Zuständig (1)</label>
         <select id="f-assignee1"></select>
       </div>
       <div>
-        <label class="f" for="f-assignee2">Zuständig (2, optional)</label>
+        <label class="f" for="f-assignee2" id="l-assignee2">Zuständig (2, optional)</label>
         <select id="f-assignee2"></select>
       </div>
     </div>
@@ -392,7 +420,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <button class="menuitem" id="m-teams"><b>Teams verwalten</b><small>Neue Teams anlegen, umbenennen oder entfernen</small></button>
     <button class="menuitem" id="m-rights"><b>Benutzerkonten &amp; Rechte</b><small>Mitarbeiter (Name &amp; Gmail) und Zugriffsmatrix je Team</small></button>
     <button class="menuitem" id="m-share"><b>Drucken / Teilen</b><small>Druckansicht mit Logo, Text teilen, CSV-Export</small></button>
-    <button class="menuitem" id="m-notify"><b>Deadline-Benachrichtigungen</b><small id="m-notify-sub">Hinweise für bald fällige und überfällige Aufgaben</small></button>
+    <button class="menuitem" id="m-notify"><b>Deadline-Benachrichtigungen</b><small id="m-notify-sub">Hinweise für bald fällige und überfällige To-Dos</small></button>
     <button class="menuitem" id="m-backup"><b>Datensicherung</b><small>Alle Teams, Benutzer, Rechte und Aufgaben sichern/einspielen</small></button>
     <button class="menuitem" id="m-sync"><b>Synchronisation (Google Drive)</b><small id="m-sync-sub"></small></button>
     <div class="acts"><button class="btn" id="m-close">Schließen</button></div>
@@ -495,7 +523,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <button class="menuitem" id="sh-print"><b>Druckansicht öffnen</b><small>Sauberes A4-Layout mit Logo drucken oder als PDF speichern</small></button>
     <button class="menuitem" id="sh-native"><b>Team-Liste teilen</b><small>Per E-Mail, WhatsApp oder System-Teilen-Menü senden</small></button>
     <button class="menuitem" id="sh-copy"><b>Als Text kopieren</b><small>Formatierte Zusammenfassung in die Zwischenablage kopieren</small></button>
-    <button class="menuitem" id="sh-csv"><b>Als CSV exportieren</b><small>Alle Aufgaben und Notizen dieses Teams für Excel</small></button>
+    <button class="menuitem" id="sh-csv"><b>Als CSV exportieren</b><small>Alle Aufgaben, Termine und Notizen dieses Teams für Excel</small></button>
     <p class="hint smsg" role="status"></p>
     <div class="acts"><button class="btn" data-back>Zurück</button></div>
   </div>
@@ -505,7 +533,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <dialog id="dlgBackup">
   <div class="dlg">
     <h3>Datensicherung</h3>
-    <p class="hint">Die JSON-Sicherung enthält alle Teams, Benutzer, Rechtematrizen und Aufgaben. Beim Einspielen werden vorhandene Daten sinnvoll zusammengeführt.</p>
+    <p class="hint">Die JSON-Sicherung enthält alle Teams, Benutzer, Rechtematrizen, Termine und Aufgaben. Beim Einspielen werden vorhandene Daten sinnvoll zusammengeführt.</p>
     <div class="acts"><button class="btn pri" id="bk-export">Sicherung speichern (JSON)</button></div>
     <div class="acts"><label class="btn">Sicherung einspielen<input type="file" accept=".json,application/json" id="bk-import" hidden></label></div>
     <p class="hint smsg" role="status"></p>
@@ -538,16 +566,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div class="dlg">
     <h3>Hilfe</h3>
     <details open><summary>To-Dos, Termine &amp; Infonotizen</summary>
-      <p>Tippe unten rechts auf <b>+ Neu</b> und wähle <b>To-Do</b>, <b>Termin / Deadline</b> oder <b>Infonotiz</b>. In der Liste kannst du To-Dos links mit dem Kästchen direkt umschalten (Offen → In Arbeit → Erledigt).</p></details>
+      <p>Tippe unten rechts auf <b>+ Neu</b> und wähle <b>To-Do</b>, <b>Termin</b> oder <b>Infonotiz</b>.<br>
+      • <b>To-Dos</b> haben einen Status (Offen → In Arbeit → Erledigt), eine Deadline und Zuständige.<br>
+      • <b>Termine</b> erscheinen wie echte Kalendereinträge mit Kalenderblatt-Icon, Start-/Endzeit und Ort. Mit <b>+ Kalender</b> lädst du den Termin direkt als <code>.ics</code>-Datei in deinen Handy- oder Outlook-Kalender herunter.</p></details>
     <details><summary>Deadlines &amp; Benachrichtigungen</summary>
-      <p>Überfällige Aufgaben werden rot, Termine für heute oder die nächsten 2 Tage orange markiert. Über <b>Menü → Deadline-Benachrichtigungen</b> kannst du Browser-Hinweise aktivieren.</p></details>
+      <p>Überfällige To-Dos werden rot, To-Dos für heute oder die nächsten 2 Tage orange markiert. Vergangene Termine werden dezent ausgegraut („Vorbei“). Über <b>Menü → Deadline-Benachrichtigungen</b> kannst du Browser-Hinweise aktivieren.</p></details>
     <details><summary>Teams &amp; Zugriffsrechte-Matrix</summary>
       <p>Über <b>Menü → Teams verwalten</b> legst du beliebig viele Teams an. Unter <b>Menü → Benutzerkonten &amp; Rechte</b> fügst du Mitarbeiter mit Name und Gmail-Adresse hinzu und setzt je Team die Rechte (Zugriff, Lesen, Schreiben, Admin). Die Google-Drive-Freigaben werden dabei automatisch gesetzt.</p></details>
     <details><summary>Google-Konto Synchronisation</summary>
       <p>Alle Daten liegen lokal in <code>localStorage</code>. Sobald du mit Google Drive verbunden bist, werden Team-Dateien mit dem Präfix <code>teamtodo-</code> im Google Drive abgeglichen und automatisch zusammengeführt.</p></details>
     <details><summary>Drucken &amp; Teilen</summary>
       <p>Unter <b>Menü → Drucken / Teilen</b> kannst du die aktuelle Team-Liste sauber mit Logo ausdrucken, als PDF speichern, per Messenger/E-Mail teilen oder als CSV für Excel exportieren.</p></details>
-        <p class="hint" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line);text-align:center">
+    <p class="hint" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line);text-align:center">
       Fragen oder Probleme? Wende dich an <b>FFW Großaign e.V. / Herr Xaver Brandl</b><br>
       <a href="mailto:info@ffw-grossaign.de" style="color:var(--accent);text-decoration:none;font-weight:600">info@ffw-grossaign.de</a>
     </p>
@@ -578,6 +608,18 @@ const addDays = (dStr, days) => {
   return d.toISOString().slice(0, 10);
 };
 const fmtDate = d => d ? d.split('-').reverse().join('.') : '';
+const fmtShortDate = d => {
+  if (!d) return '';
+  const p = d.split('-');
+  return p[2] + '.' + p[1] + '.';
+};
+const MONTHS_SHORT = ['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ'];
+const fmtCalParts = dStr => {
+  if (!dStr) return {m:'—', d:'?'};
+  const p = dStr.split('-');
+  const mIdx = Math.max(0, Math.min(11, parseInt(p[1], 10) - 1));
+  return {m: MONTHS_SHORT[mIdx] || '—', d: parseInt(p[2], 10) || p[2]};
+};
 const fmtTs = t => new Date(t).toLocaleString('de-DE', {dateStyle:'short', timeStyle:'short'});
 const safeParse = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } };
 
@@ -607,35 +649,35 @@ function createDemoStore(){
           {
             id: uid(), type:'todo', status:'open', title:'Getränke-Bestellung bestätigen',
             note:'Lieferant anrufen und Mengen für das Wochenende final abklären.',
-            assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, -1), time:'10:00',
+            assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, -1), time:'10:00', endtime:'', location:'',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Angelegt'}]
           },
           {
             id: uid(), type:'todo', status:'progress', title:'Einladungen per E-Mail versenden',
             note:'Entwurf liegt im gemeinsamen Ordner. Bitte vor dem Versand noch das Datum prüfen.',
-            assignee:'anna.weber@gmail.com', assignee2:'max.mustermann@gmail.com', date: addDays(t0, 1), time:'18:00',
+            assignee:'anna.weber@gmail.com', assignee2:'max.mustermann@gmail.com', date: addDays(t0, 1), time:'18:00', endtime:'', location:'',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Anna Weber', w:'Status auf In Arbeit geändert'}]
           },
           {
             id: uid(), type:'event', status:'open', title:'Vorbereitungstreffen im Vereinsheim',
             note:'Kurze Abstimmung zu Aufbauplan, Schichten und Kasse.',
-            assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, 4), time:'19:30',
+            assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, 4), time:'19:30', endtime:'21:00', location:'Vereinsheim',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Termin angelegt'}]
           },
           {
             id: uid(), type:'note', status:'open', title:'Wichtige Telefonnummern',
             note:'Hausmeister: 0170 / 1234567\nCatering: info@beispiel-catering.de',
-            assignee:'', assignee2:'', date:'', time:'',
+            assignee:'', assignee2:'', date:'', time:'', endtime:'', location:'',
             pinned:true, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Infonotiz erstellt'}]
           },
           {
             id: uid(), type:'todo', status:'done', title:'Raumreservierung bestätigt',
             note:'Schlüssel kann am Freitag ab 14 Uhr abgeholt werden.',
-            assignee:'anna.weber@gmail.com', assignee2:'', date: addDays(t0, -3), time:'',
+            assignee:'anna.weber@gmail.com', assignee2:'', date: addDays(t0, -3), time:'', endtime:'', location:'',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Anna Weber', w:'Als erledigt markiert'}]
           }
@@ -657,14 +699,14 @@ function createDemoStore(){
           {
             id: uid(), type:'todo', status:'open', title:'Mikrofone & Kabel testen',
             note:'Ersatzbatterien für die Funkmikrofone nicht vergessen.',
-            assignee:'lukas.meier@gmail.com', assignee2:'', date: t0, time:'16:00',
+            assignee:'lukas.meier@gmail.com', assignee2:'', date: t0, time:'16:00', endtime:'', location:'',
             pinned:false, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Lukas Meier', w:'Angelegt'}]
           },
           {
             id: uid(), type:'note', status:'open', title:'WLAN-Zugang Technikpult',
             note:'Netzwerk: Orga-Technik\nHinweis: Passwort klebt innen an der Kabelkiste.',
-            assignee:'', assignee2:'', date:'', time:'',
+            assignee:'', assignee2:'', date:'', time:'', endtime:'', location:'',
             pinned:true, deleted:false, updated:Date.now(),
             log:[{t:Date.now(), by:'Max Mustermann', w:'Infonotiz erstellt'}]
           }
@@ -724,7 +766,6 @@ const canWriteTeam = t => {
   const p = userPerms(t);
   return p.access && p.read && p.write;
 };
-// Benutzermatrix: immer frei bearbeitbar (kein versehentliches Sperren)
 const canAdminTeam = () => true;
 
 function getAssigneeName(t, mail){
@@ -752,19 +793,85 @@ function who(){
   return cfg.userName || cfg.userEmail || 'Lokal';
 }
 
-/* ---------- Deadline Status ---------- */
+/* ---------- Deadline & Termin Status ---------- */
+// Nur für To-Dos relevant (Termine sind nie "überfällig", sondern "Vorbei" oder "Heute")
 function deadlineState(item){
-  if (!item.date || item.type === 'note' || item.status === 'done') return 'none';
+  if (!item.date || item.type !== 'todo' || item.status === 'done') return 'none';
   const t0 = today();
   if (item.date < t0) return 'overdue';
   if (item.date <= addDays(t0, 2)) return 'soon';
   return 'future';
+}
+function eventTimeState(item){
+  if (item.type !== 'event' || !item.date) return 'none';
+  const t0 = today();
+  if (item.date < t0) return 'past';
+  if (item.date === t0) return 'today';
+  return 'upcoming';
 }
 
 function updateHeaderSubtitle(){
   const base = cfg.drive ? ($('#sync-state').dataset.last || 'Mit Drive verbunden') : 'Nur lokal gespeichert';
   const label = cfg.userName || cfg.userEmail || '';
   $('#sync-state').textContent = label ? (base + ' · ' + label) : base;
+}
+
+/* ---------- .ics Kalender-Export ---------- */
+function escapeIcs(str){
+  return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+function toIcsLocalDT(dateStr, timeStr){
+  const d = dateStr.replace(/-/g, '');
+  const t = timeStr.replace(/:/g, '').slice(0, 4).padEnd(4, '0') + '00';
+  return d + 'T' + t;
+}
+function addOneHour(timeStr){
+  const parts = timeStr.split(':');
+  let h = parseInt(parts[0], 10) || 0;
+  let m = parseInt(parts[1], 10) || 0;
+  h = (h + 1) % 24;
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+function downloadIcs(item){
+  if (!item.date){
+    toast('Kein Datum für den Termin hinterlegt.');
+    return;
+  }
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Team To-Do//Kalender//DE',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:' + (item.id || uid()) + '@teamtodo.local',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+    'SUMMARY:' + escapeIcs(item.title || 'Termin')
+  ];
+  if (item.time){
+    lines.push('DTSTART:' + toIcsLocalDT(item.date, item.time));
+    let endDate = item.date;
+    let endTime = item.endtime;
+    if (!endTime){
+      endTime = addOneHour(item.time);
+      if (endTime < item.time) endDate = addDays(item.date, 1);
+    }
+    lines.push('DTEND:' + toIcsLocalDT(endDate, endTime));
+  } else {
+    lines.push('DTSTART;VALUE=DATE:' + item.date.replace(/-/g, ''));
+    lines.push('DTEND;VALUE=DATE:' + addDays(item.date, 1).replace(/-/g, ''));
+  }
+  if (item.location) lines.push('LOCATION:' + escapeIcs(item.location));
+  if (item.note) lines.push('DESCRIPTION:' + escapeIcs(item.note));
+  lines.push('END:VEVENT', 'END:VCALENDAR');
+
+  const blob = new Blob([lines.join('\r\n') + '\r\n'], {type:'text/calendar;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const slug = (item.title || 'termin').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-').replace(/^-|-$/g, '') || 'termin';
+  a.download = slug + '-' + item.date + '.ics';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Kalenderdatei (.ics) heruntergeladen.');
 }
 
 /* ---------- Render ---------- */
@@ -790,15 +897,16 @@ function render(){
   }
 
   const live = (t.items || []).filter(i => !i.deleted);
-  const todosAndEvents = live.filter(i => i.type !== 'note');
-  const openCount = todosAndEvents.filter(i => i.status === 'open').length;
-  const progCount = todosAndEvents.filter(i => i.status === 'progress').length;
-  const doneCount = todosAndEvents.filter(i => i.status === 'done').length;
-  const overdueCount = live.filter(i => deadlineState(i) === 'overdue').length;
-  const soonCount = live.filter(i => deadlineState(i) === 'soon').length;
+  const todos = live.filter(i => i.type === 'todo');
+  const events = live.filter(i => i.type === 'event');
+  const openCount = todos.filter(i => i.status === 'open').length;
+  const progCount = todos.filter(i => i.status === 'progress').length;
+  const doneCount = todos.filter(i => i.status === 'done').length;
+  const overdueCount = todos.filter(i => deadlineState(i) === 'overdue').length;
+  const soonCount = todos.filter(i => deadlineState(i) === 'soon').length;
 
   $('#hero-label').textContent = t.name + ' – Übersicht';
-  $('#hero-val').textContent = (openCount + progCount) + ' offen';
+  $('#hero-val').textContent = (openCount + progCount) + ' offene To-Dos';
   const stats = [];
   if (overdueCount) stats.push(`<span class="hero-stat bad">⚠ ${overdueCount} überfällig</span>`);
   if (soonCount) stats.push(`<span class="hero-stat warn">⏱ ${soonCount} bald fällig</span>`);
@@ -806,6 +914,22 @@ function render(){
   stats.push(`<span class="hero-stat ok">✓ ${doneCount} erledigt</span>`);
   $('#hero-stats').innerHTML = stats.join('');
 
+  // Nächster anstehender Termin im Hero-Banner
+  const t0 = today();
+  const upcomingEvents = events
+    .filter(i => i.date && i.date >= t0)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''));
+  const nextBox = $('#hero-next');
+  if (upcomingEvents.length){
+    const ev = upcomingEvents[0];
+    const dayTxt = ev.date === t0 ? 'Heute' : fmtShortDate(ev.date);
+    nextBox.innerHTML = `<span>📅 Nächster Termin: <b>${esc(dayTxt)}${ev.time ? ' ' + esc(ev.time) : ''}</b> · ${esc(ev.title || '(Ohne Titel)')}${ev.location ? ' (' + esc(ev.location) + ')' : ''}</span>`;
+    nextBox.hidden = false;
+  } else {
+    nextBox.hidden = true;
+  }
+
+  // Deadline-Banner (nur für To-Dos)
   const banner = $('#deadline-banner');
   if (overdueCount || soonCount){
     banner.hidden = false;
@@ -831,31 +955,41 @@ function render(){
   });
 
   let shown = live.filter(i => {
-    if (curTab !== 'all'){
-      if (i.type === 'note') return false;
+    if (curTab === 'events'){
+      if (i.type !== 'event') return false;
+    } else if (curTab !== 'all'){
+      if (i.type !== 'todo') return false;
       if (i.status !== curTab) return false;
     }
     if (F.type !== 'all' && i.type !== F.type) return false;
     if (F.assignee !== 'all' && !getItemAssignees(i).includes(F.assignee)) return false;
     if (F.q){
-      const hay = [i.title, i.note, formatAssignees(t, i), TYPE_LABEL[i.type], fmtDate(i.date)].join(' ').toLowerCase();
+      const hay = [i.title, i.note, i.location, formatAssignees(t, i), TYPE_LABEL[i.type], fmtDate(i.date)].join(' ').toLowerCase();
       if (!F.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
     }
     return true;
   });
 
   shown.sort((a, b) => {
+    if (curTab === 'events'){
+      const ap = a.date && a.date < t0 ? 1 : 0;
+      const bp = b.date && b.date < t0 ? 1 : 0;
+      if (ap !== bp) return ap - bp;
+      const da = a.date || '9999-12-31', db = b.date || '9999-12-31';
+      if (ap === 1) return db.localeCompare(da) || (b.time || '').localeCompare(a.time || '');
+      return da.localeCompare(db) || (a.time || '').localeCompare(b.time || '');
+    }
     if (sortMode === 'newest') return (b.updated || 0) - (a.updated || 0);
     if (sortMode === 'deadline'){
       const da = a.date || '9999-12-31', db = b.date || '9999-12-31';
       return da.localeCompare(db) || (b.updated || 0) - (a.updated || 0);
     }
     if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
-    const ad = a.type !== 'note' && a.status === 'done';
-    const bd = b.type !== 'note' && b.status === 'done';
+    const ad = (a.type === 'todo' && a.status === 'done') || (a.type === 'event' && a.date && a.date < t0);
+    const bd = (b.type === 'todo' && b.status === 'done') || (b.type === 'event' && b.date && b.date < t0);
     if (ad !== bd) return ad ? 1 : -1;
     const da = a.date || '9999-12-31', db = b.date || '9999-12-31';
-    return da.localeCompare(db) || (b.updated || 0) - (a.updated || 0);
+    return da.localeCompare(db) || (a.time || '').localeCompare(b.time || '') || (b.updated || 0) - (a.updated || 0);
   });
 
   const filtersOn = !!(F.q || F.type !== 'all' || F.assignee !== 'all');
@@ -870,30 +1004,60 @@ function render(){
 
   L.innerHTML = shown.map(i => {
     const isNote = i.type === 'note';
-    const isDone = !isNote && i.status === 'done';
-    const ds = deadlineState(i);
-    const dlText = i.date ? (fmtDate(i.date) + (i.time ? ' ' + i.time : '')) : '';
-    const dlClass = ds === 'overdue' ? 'bad' : ds === 'soon' ? 'warn' : '';
-    const dlPrefix = ds === 'overdue' ? 'Überfällig: ' : ds === 'soon' ? 'Bald: ' : '';
-    const checkCls = isNote ? 'note' : (i.status === 'done' ? 'done' : i.status === 'progress' ? 'prog' : '');
-    const checkIcon = isNote ? 'ℹ' : (i.status === 'done' ? '✓' : i.status === 'progress' ? '•' : '');
+    const isEvent = i.type === 'event';
+    const isTodo = i.type === 'todo';
+    const isDone = isTodo && i.status === 'done';
+    const evState = eventTimeState(i);
+    const isPastEvent = isEvent && evState === 'past';
     const assName = formatAssignees(t, i);
 
-    return `<div class="row ${i.pinned ? 'is-pinned' : ''} ${isDone ? 'is-done' : ''}" data-id="${esc(i.id)}">
-      <button class="checkbtn ${checkCls}" ${isNote || !canW ? 'disabled' : 'data-act="toggle"'} aria-label="Status umschalten">${checkIcon}</button>
+    let leftHtml = '';
+    if (isEvent){
+      const cal = fmtCalParts(i.date);
+      leftHtml = `<div class="cal-badge" aria-hidden="true"><div class="m">${esc(cal.m)}</div><div class="d">${esc(cal.d)}</div></div>`;
+    } else {
+      const checkCls = isNote ? 'note' : (i.status === 'done' ? 'done' : i.status === 'progress' ? 'prog' : '');
+      const checkIcon = isNote ? 'ℹ' : (i.status === 'done' ? '✓' : i.status === 'progress' ? '•' : '');
+      leftHtml = `<button class="checkbtn ${checkCls}" ${isNote || !canW ? 'disabled' : 'data-act="toggle"'} aria-label="Status umschalten">${checkIcon}</button>`;
+    }
+
+    let chipsHtml = '';
+    if (i.pinned) chipsHtml += '<span class="chip pin">Angepinnt</span>';
+    if (isEvent){
+      chipsHtml += '<span class="chip ev">Termin</span>';
+      if (evState === 'past') chipsHtml += '<span class="chip past">Vorbei</span>';
+      else if (evState === 'today') chipsHtml += '<span class="chip warn">Heute</span>';
+      if (i.time){
+        const timeRange = i.endtime ? `${i.time} – ${i.endtime} Uhr` : `${i.time} Uhr`;
+        chipsHtml += `<span class="chip">🕒 ${esc(timeRange)}</span>`;
+      } else if (i.date){
+        chipsHtml += `<span class="chip">${esc(fmtDate(i.date))} (Ganztägig)</span>`;
+      }
+      if (i.location) chipsHtml += `<span class="chip">📍 ${esc(i.location)}</span>`;
+      if (assName) chipsHtml += `<span class="chip">${esc(assName)}</span>`;
+    } else {
+      chipsHtml += `<span class="chip">${TYPE_LABEL[i.type]}</span>`;
+      if (isTodo){
+        const ds = deadlineState(i);
+        const dlText = i.date ? (fmtDate(i.date) + (i.time ? ' ' + i.time : '')) : '';
+        const dlClass = ds === 'overdue' ? 'bad' : ds === 'soon' ? 'warn' : '';
+        const dlPrefix = ds === 'overdue' ? 'Überfällig: ' : ds === 'soon' ? 'Bald: ' : '';
+        chipsHtml += `<span class="chip ${i.status === 'done' ? 'ok' : i.status === 'progress' ? 'open' : ''}">${STAT_LABEL[i.status]}</span>`;
+        if (dlText) chipsHtml += `<span class="chip ${dlClass}">${dlPrefix}${esc(dlText)}</span>`;
+        if (assName) chipsHtml += `<span class="chip">${esc(assName)}</span>`;
+      }
+    }
+
+    return `<div class="row ${i.pinned ? 'is-pinned' : ''} ${isDone ? 'is-done' : ''} ${isPastEvent ? 'is-past' : ''}" data-id="${esc(i.id)}">
+      ${leftHtml}
       <div class="l">
         <div class="t">${esc(i.title || '(Ohne Titel)')}</div>
         ${i.note ? `<div class="subt">${esc(i.note)}</div>` : ''}
-        <div class="chips">
-          ${i.pinned ? '<span class="chip pin">Angepinnt</span>' : ''}
-          <span class="chip">${TYPE_LABEL[i.type]}</span>
-          ${!isNote ? `<span class="chip ${i.status === 'done' ? 'ok' : i.status === 'progress' ? 'open' : ''}">${STAT_LABEL[i.status]}</span>` : ''}
-          ${dlText ? `<span class="chip ${dlClass}">${dlPrefix}${esc(dlText)}</span>` : ''}
-          ${assName ? `<span class="chip">${esc(assName)}</span>` : ''}
-        </div>
+        <div class="chips">${chipsHtml}</div>
       </div>
       <div class="r">
         ${canW ? '<button class="editbtn" data-act="edit">Bearbeiten</button>' : ''}
+        ${isEvent && i.date ? '<button class="icsbtn" data-act="ics">+ Kalender</button>' : ''}
       </div>
     </div>`;
   }).join('');
@@ -922,7 +1086,7 @@ $('#fab-todo').onclick = () => { closeFab(); openEdit(null, 'todo'); };
 $('#fab-event').onclick = () => { closeFab(); openEdit(null, 'event'); };
 $('#fab-note').onclick = () => { closeFab(); openEdit(null, 'note'); };
 
-/* ---------- Eintrag Dialog (defensiv & mit exakten IDs) ---------- */
+/* ---------- Eintrag Dialog ---------- */
 const setRadio = (n, v) => { const el = document.querySelector(`input[name="${n}"][value="${v}"]`); if (el) el.checked = true; };
 const getRadio = n => { const el = document.querySelector(`input[name="${n}"]:checked`); return el ? el.value : ''; };
 const setVal = (sel, val) => { const el = $(sel); if (el) el.value = val; };
@@ -931,9 +1095,23 @@ const getVal = sel => { const el = $(sel); return el ? el.value : ''; };
 function updateDlgTypeUi(){
   const tp = getRadio('type');
   const isNote = tp === 'note';
-  if ($('#status-wrap')) $('#status-wrap').hidden = isNote;
-  if ($('#deadline-wrap')) $('#deadline-wrap').hidden = isNote;
+  const isEvent = tp === 'event';
+  const dw = $('#deadline-wrap');
+
+  if ($('#status-wrap')) $('#status-wrap').hidden = isNote || isEvent;
+  if (dw){
+    dw.hidden = isNote;
+    dw.className = isEvent ? 'three-col' : 'two-col';
+  }
+  if ($('#endtime-wrap')) $('#endtime-wrap').hidden = !isEvent;
+  if ($('#location-wrap')) $('#location-wrap').hidden = !isEvent;
   if ($('#assignee-wrap')) $('#assignee-wrap').hidden = isNote;
+
+  if ($('#l-date')) $('#l-date').textContent = isEvent ? 'Datum' : 'Deadline';
+  if ($('#l-time')) $('#l-time').textContent = isEvent ? 'Startzeit (opt.)' : 'Uhrzeit (optional)';
+  if ($('#l-assignee1')) $('#l-assignee1').textContent = isEvent ? 'Organisator / Ansprechpartner (1)' : 'Zuständig (1)';
+  if ($('#l-assignee2')) $('#l-assignee2').textContent = isEvent ? 'Ansprechpartner (2, opt.)' : 'Zuständig (2, optional)';
+  if ($('#f-title')) $('#f-title').placeholder = isEvent ? 'z. B. Vorbereitungstreffen im Vereinsheim' : isNote ? 'z. B. Wichtige Telefonnummern' : 'z. B. Getränke für Sommerfest bestellen';
 }
 $('#dlg').addEventListener('change', ev => { if (ev.target.name === 'type') updateDlgTypeUi(); });
 
@@ -958,6 +1136,8 @@ function openEdit(id, defaultType){
     assignee2: '',
     date: defaultType === 'event' ? today() : '',
     time: '',
+    endtime: '',
+    location: '',
     pinned: false,
     log: []
   };
@@ -972,6 +1152,8 @@ function openEdit(id, defaultType){
   setVal('#f-note', item.note || '');
   setVal('#f-date', item.date || '');
   setVal('#f-time', item.time || '');
+  setVal('#f-endtime', item.endtime || '');
+  setVal('#f-location', item.location || '');
   setVal('#f-assignee1', normEmail(item.assignee));
   setVal('#f-assignee2', normEmail(item.assignee2));
   if ($('#f-pinned')) $('#f-pinned').checked = !!item.pinned;
@@ -996,14 +1178,22 @@ function saveEntry(){
   const title = getVal('#f-title').trim();
   if (!title){ const el = $('#f-title'); if (el) el.focus(); return; }
   const tp = getRadio('type') || 'todo';
+  const dateVal = tp === 'note' ? '' : getVal('#f-date');
+  if (tp === 'event' && !dateVal){
+    const dEl = $('#f-date'); if (dEl) dEl.focus();
+    toast('Bitte ein Datum für den Termin auswählen.');
+    return;
+  }
   const a1 = normEmail(getVal('#f-assignee1'));
   const a2 = normEmail(getVal('#f-assignee2'));
   const data = {
     type: tp,
     title,
-    status: tp === 'note' ? 'open' : (getRadio('status') || 'open'),
-    date: tp === 'note' ? '' : getVal('#f-date'),
+    status: tp === 'todo' ? (getRadio('status') || 'open') : 'open',
+    date: dateVal,
     time: tp === 'note' ? '' : getVal('#f-time'),
+    endtime: tp === 'event' ? getVal('#f-endtime') : '',
+    location: tp === 'event' ? getVal('#f-location').trim() : '',
     assignee: tp === 'note' ? '' : a1,
     assignee2: tp === 'note' ? '' : (a2 && a2 !== a1 ? a2 : ''),
     note: getVal('#f-note').trim(),
@@ -1053,10 +1243,16 @@ $('#list').onclick = ev => {
   const row = act.closest('.row'); if (!row) return;
   const t = cur();
   const item = (t.items || []).find(x => x.id === row.dataset.id);
-  if (!item || !canWriteTeam(t)) return;
+  if (!item) return;
+
+  if (act.dataset.act === 'ics'){
+    downloadIcs(item);
+    return;
+  }
+  if (!canWriteTeam(t)) return;
   if (act.dataset.act === 'edit'){
     openEdit(item.id);
-  } else if (act.dataset.act === 'toggle' && item.type !== 'note'){
+  } else if (act.dataset.act === 'toggle' && item.type === 'todo'){
     const order = {open:'progress', progress:'done', done:'open'};
     item.status = order[item.status] || 'done';
     item.updated = Date.now();
@@ -1089,7 +1285,7 @@ $('#q-reset').onclick = () => {
 /* ---------- Teams wechseln & Admin ---------- */
 function renderTeamPicker(){
   $('#tm-list').innerHTML = store.teams.map(t => {
-    const open = (t.items || []).filter(i => !i.deleted && i.type !== 'note' && i.status !== 'done').length;
+    const open = (t.items || []).filter(i => !i.deleted && i.type === 'todo' && i.status !== 'done').length;
     return `<div class="bk-row">
       <button class="bk" data-id="${esc(t.id)}" ${t.id === cur().id ? 'aria-current="true"' : ''}>
         <span>${esc(t.name)}</span>
@@ -1354,7 +1550,7 @@ document.querySelectorAll('[data-back]').forEach(bt => { bt.onclick = () => { bt
 $('#b-help').onclick = () => $('#dlgHelp').showModal();
 $('#help-close').onclick = () => $('#dlgHelp').close();
 
-/* ---------- Benachrichtigungen ---------- */
+/* ---------- Benachrichtigungen (nur für To-Dos) ---------- */
 async function toggleNotifications(){
   if (cfg.notify){
     cfg.notify = false; saveCfg(); render(); toast('Benachrichtigungen deaktiviert.'); return;
@@ -1376,7 +1572,7 @@ function checkAndNotifyDeadlines(force){
   const overdue = [], soon = [];
   for (const t of store.teams){
     for (const i of (t.items || [])){
-      if (i.deleted) continue;
+      if (i.deleted || i.type !== 'todo') continue;
       const ds = deadlineState(i);
       if (ds === 'overdue') overdue.push(t.name + ': ' + i.title);
       else if (ds === 'soon') soon.push(t.name + ': ' + i.title);
@@ -1400,17 +1596,26 @@ function buildShareText(){
     if (!arr.length) return;
     lines.push(label + ':');
     arr.forEach(i => {
-      const dl = i.date ? ' [Fällig: ' + fmtDate(i.date) + (i.time ? ' ' + i.time : '') + ']' : '';
-      const assText = formatAssignees(t, i);
-      const ass = assText ? ' (' + assText + ')' : '';
-      lines.push((i.status === 'done' ? '[x] ' : i.type === 'note' ? '• ' : '[ ] ') + i.title + dl + ass);
+      if (i.type === 'event'){
+        const dt = i.date ? ' [' + fmtDate(i.date) + (i.time ? ' ' + i.time + (i.endtime ? '–' + i.endtime : '') : '') + ']' : '';
+        const loc = i.location ? ' @ ' + i.location : '';
+        const assText = formatAssignees(t, i);
+        const ass = assText ? ' (' + assText + ')' : '';
+        lines.push('📅 ' + i.title + dt + loc + ass);
+      } else {
+        const dl = i.date ? ' [Fällig: ' + fmtDate(i.date) + (i.time ? ' ' + i.time : '') + ']' : '';
+        const assText = formatAssignees(t, i);
+        const ass = assText ? ' (' + assText + ')' : '';
+        lines.push((i.status === 'done' ? '[x] ' : i.type === 'note' ? '• ' : '[ ] ') + i.title + dl + ass);
+      }
       if (i.note) lines.push('    ' + i.note.replace(/\n/g, ' '));
     });
     lines.push('');
   };
-  addGroup('Offen / In Arbeit', live.filter(i => i.type !== 'note' && i.status !== 'done'));
+  addGroup('Offene To-Dos / In Arbeit', live.filter(i => i.type === 'todo' && i.status !== 'done'));
+  addGroup('Termine', live.filter(i => i.type === 'event'));
   addGroup('Infonotizen', live.filter(i => i.type === 'note'));
-  addGroup('Erledigt', live.filter(i => i.type !== 'note' && i.status === 'done'));
+  addGroup('Erledigte To-Dos', live.filter(i => i.type === 'todo' && i.status === 'done'));
   return lines.join('\n').trim();
 }
 $('#sh-print').onclick = () => { $('#dlgShare').close(); setTimeout(() => window.print(), 120); };
@@ -1432,10 +1637,10 @@ function copyTextFallback(text){
 $('#sh-copy').onclick = () => { copyTextFallback(buildShareText()); msg('Team-Liste in Zwischenablage kopiert.'); };
 $('#sh-csv').onclick = () => {
   const t = cur();
-  const rows = [['Typ','Status','Titel','Notiz','Deadline','Uhrzeit','Zuständig','Angepinnt']];
+  const rows = [['Typ','Status','Titel','Notiz','Datum','Startzeit','Endzeit','Ort','Zuständig / Organisator','Angepinnt']];
   (t.items || []).filter(i => !i.deleted).forEach(i => rows.push([
-    TYPE_LABEL[i.type], i.type === 'note' ? '' : STAT_LABEL[i.status], i.title, i.note || '',
-    i.date || '', i.time || '', formatAssignees(t, i), i.pinned ? 'Ja' : 'Nein'
+    TYPE_LABEL[i.type], i.type === 'todo' ? STAT_LABEL[i.status] : '', i.title, i.note || '',
+    i.date || '', i.time || '', i.endtime || '', i.location || '', formatAssignees(t, i), i.pinned ? 'Ja' : 'Nein'
   ]));
   const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const a = document.createElement('a');
