@@ -649,8 +649,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <h3>Hilfe</h3>
     <details open><summary>To-Dos, Termine &amp; Infonotizen</summary>
       <p>Tippe unten rechts auf <b>+ Neu</b> und wähle <b>To-Do</b>, <b>Termin</b> oder <b>Infonotiz</b>.<br>
-      • <b>To-Dos</b> haben einen Status (Offen → In Arbeit → Erledigt), eine Deadline und Zuständige.<br>
-      • <b>Termine</b> erscheinen wie echte Kalendereinträge mit Kalenderblatt-Icon, Start-/Endzeit und Ort. Mit <b>+ Kalender</b> lädst du den Termin direkt als <code>.ics</code>-Datei in deinen Handy- oder Outlook-Kalender herunter.</p></details>
+      • <b>To-Dos</b> sind Aufgaben mit Status (Offen → In Arbeit → Erledigt), einer Deadline, Zuständigen und einer optionalen Checkliste.<br>
+      • <b>Termine</b> sind reine Kalendereinträge mit Kalenderblatt-Icon, Datum, Start-/Endzeit und Ort. Mit dem Button <b>+ Kalender</b> lädst du den Termin direkt als <code>.ics</code>-Datei für Google, Apple oder Outlook Kalender herunter.<br>
+      • <b>Infonotizen</b> dienen für allgemeine Hinweise, Kontakte oder wichtige Infos im Team.</p></details>
+    <details><summary>Unteraufgaben / Checklisten</summary>
+      <p>In jedem To-Do kannst du im Bearbeiten-Dialog abhakbare <b>Unteraufgaben</b> anlegen, erledigen oder löschen. In der Listenübersicht zeigt dir ein kompakter Fortschritts-Chip (z. B. <b>☑ 1/2</b>) sofort, wie viele Teilpunkte schon erledigt sind.</p></details>
+    <details><summary>Wiederkehrende Aufgaben &amp; Termine</summary>
+      <p>Bei To-Dos und Terminen kannst du eine <b>Wiederholung</b> festlegen (Täglich, Wöchentlich, Monatlich oder Jährlich). Sobald du ein wiederkehrendes To-Do als <b>Erledigt</b> markierst, legt die App automatisch die nächste Aufgabe mit neuem Fälligkeitsdatum und zurückgesetzter Checkliste an.</p></details>
+    <details><summary>Zu-/Absagen bei Terminen (RSVP)</summary>
+      <p>Unter jedem Termin kannst du direkt mit einem Tipp auf <b>✓ Zusage</b>, <b>? Unsicher</b> oder <b>✕ Absage</b> abstimmen. Ein erneuter Klick auf denselben Button nimmt deine Stimme wieder zurück. Im <b>Bearbeiten-Dialog</b> des Termins siehst du zusätzlich eine genaue Übersicht, wer wie abgestimmt hat.</p></details>
+    <details><summary>Filter &amp; Kommentare</summary>
+      <p>Mit dem Schnellfilter <b>👤 Meine</b> direkt unter den Tabs blendest du mit einem Klick nur Einträge ein, bei denen du als zuständig bzw. Organisator eingetragen bist.<br>
+      Im Bearbeiten-Dialog jedes Eintrags findest du außerdem einen <b>Kommentar-Verlauf</b> für Rückfragen und kurze Updates im Team (die Anzahl der Kommentare wird als <b>💬</b>-Chip in der Liste angezeigt).</p></details>
     <details><summary>Deadlines &amp; Benachrichtigungen</summary>
       <p>Überfällige To-Dos werden rot, To-Dos für heute oder die nächsten 2 Tage orange markiert. Vergangene Termine werden dezent ausgegraut („Vorbei“). Über <b>Menü → Deadline-Benachrichtigungen</b> kannst du Browser-Hinweise aktivieren.</p></details>
     <details><summary>Teams &amp; Zugriffsrechte-Matrix</summary>
@@ -660,7 +670,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <details><summary>Drucken &amp; Teilen</summary>
       <p>Unter <b>Menü → Drucken / Teilen</b> kannst du die aktuelle Team-Liste sauber mit Logo ausdrucken, als PDF speichern, per Messenger/E-Mail teilen oder als CSV für Excel exportieren.</p></details>
     <p class="hint" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line);text-align:center">
-      Fragen oder Probleme? Wende dich an <b>FFW Großaign e.V. / Herr Xaver Brandl</b><br>
+      Fragen oder Probleme?<br>
+      <b>FFW Großaign e.V. / Herr Xaver Brandl</b><br>
       <a href="mailto:info@ffw-grossaign.de" style="color:var(--accent);text-decoration:none;font-weight:600">info@ffw-grossaign.de</a>
     </p>
     <div class="acts"><button class="btn" id="help-close">Schließen</button></div>
