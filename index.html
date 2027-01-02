@@ -722,100 +722,20 @@ const REPEAT_LABEL = {none:'Keine', daily:'Täglich', weekly:'Wöchentlich', mon
 
 /* ---------- Initialdaten ---------- */
 function createDemoStore(){
-  const t0 = today();
-  const team1Id = 'tm_orga', team2Id = 'tm_tech';
+  const teamId = 'tm_start';
   return {
-    current: team1Id,
+    current: teamId,
     teams: [
       {
-        id: team1Id,
+        id: teamId,
         fileId: null,
-        name: 'Orga-Team',
+        name: 'FFW Großaign',
         nameUpdated: Date.now(),
         rights: {
           updated: Date.now(),
-          perms: {
-            'max.mustermann@gmail.com': {name:'Max Mustermann', access:true, read:true, write:true, admin:true},
-            'anna.weber@gmail.com': {name:'Anna Weber', access:true, read:true, write:true, admin:false}
-          }
+          perms: {}
         },
-        items: [
-          {
-            id: uid(), type:'todo', status:'open', title:'Getränke-Bestellung bestätigen',
-            note:'Lieferant anrufen und Mengen für das Wochenende final abklären.',
-            assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, -1), time:'10:00', endtime:'', location:'',
-            pinned:false, deleted:false, updated:Date.now(),
-            log:[{t:Date.now(), by:'Max Mustermann', w:'Angelegt'}]
-          },
-          {
-            id: uid(), type:'todo', status:'progress', title:'Einladungen per E-Mail versenden',
-            note:'Entwurf liegt im gemeinsamen Ordner. Bitte vor dem Versand noch das Datum prüfen.',
-            assignee:'anna.weber@gmail.com', assignee2:'max.mustermann@gmail.com', date: addDays(t0, 1), time:'18:00', endtime:'', location:'',
-            repeat:'none',
-            subtasks:[
-              {id:uid(), text:'Datum und Uhrzeit prüfen', done:true},
-              {id:uid(), text:'E-Mail-Verteiler aktualisieren', done:false}
-            ],
-            comments:[
-              {id:uid(), t:Date.now() - 3600e3, by:'Anna Weber', text:'Entwurf ist fast fertig, nur die Adresse noch checken.'}
-            ],
-            pinned:false, deleted:false, updated:Date.now(),
-            log:[{t:Date.now(), by:'Anna Weber', w:'Status auf In Arbeit geändert'}]
-          },
-          {
-            id: uid(), type:'event', status:'open', title:'Vorbereitungstreffen im Vereinsheim',
-            note:'Kurze Abstimmung zu Aufbauplan, Schichten und Kasse.',
-            assignee:'max.mustermann@gmail.com', assignee2:'', date: addDays(t0, 4), time:'19:30', endtime:'21:00', location:'Vereinsheim',
-            repeat:'monthly',
-            rsvp:{'max.mustermann@gmail.com':'yes', 'anna.weber@gmail.com':'maybe'},
-            comments:[],
-            pinned:false, deleted:false, updated:Date.now(),
-            log:[{t:Date.now(), by:'Max Mustermann', w:'Termin angelegt'}]
-          },
-          {
-            id: uid(), type:'note', status:'open', title:'Wichtige Telefonnummern',
-            note:'Hausmeister: 0170 / 1234567\nCatering: info@beispiel-catering.de',
-            assignee:'', assignee2:'', date:'', time:'', endtime:'', location:'',
-            pinned:true, deleted:false, updated:Date.now(),
-            log:[{t:Date.now(), by:'Max Mustermann', w:'Infonotiz erstellt'}]
-          },
-          {
-            id: uid(), type:'todo', status:'done', title:'Raumreservierung bestätigt',
-            note:'Schlüssel kann am Freitag ab 14 Uhr abgeholt werden.',
-            assignee:'anna.weber@gmail.com', assignee2:'', date: addDays(t0, -3), time:'', endtime:'', location:'',
-            pinned:false, deleted:false, updated:Date.now(),
-            log:[{t:Date.now(), by:'Anna Weber', w:'Als erledigt markiert'}]
-          }
-        ]
-      },
-      {
-        id: team2Id,
-        fileId: null,
-        name: 'Technik',
-        nameUpdated: Date.now(),
-        rights: {
-          updated: Date.now(),
-          perms: {
-            'max.mustermann@gmail.com': {name:'Max Mustermann', access:true, read:true, write:true, admin:true},
-            'lukas.meier@gmail.com': {name:'Lukas Meier', access:true, read:true, write:true, admin:false}
-          }
-        },
-        items: [
-          {
-            id: uid(), type:'todo', status:'open', title:'Mikrofone & Kabel testen',
-            note:'Ersatzbatterien für die Funkmikrofone nicht vergessen.',
-            assignee:'lukas.meier@gmail.com', assignee2:'', date: t0, time:'16:00', endtime:'', location:'',
-            pinned:false, deleted:false, updated:Date.now(),
-            log:[{t:Date.now(), by:'Lukas Meier', w:'Angelegt'}]
-          },
-          {
-            id: uid(), type:'note', status:'open', title:'WLAN-Zugang Technikpult',
-            note:'Netzwerk: Orga-Technik\nHinweis: Passwort klebt innen an der Kabelkiste.',
-            assignee:'', assignee2:'', date:'', time:'', endtime:'', location:'',
-            pinned:true, deleted:false, updated:Date.now(),
-            log:[{t:Date.now(), by:'Max Mustermann', w:'Infonotiz erstellt'}]
-          }
-        ]
+        items: []
       }
     ]
   };
